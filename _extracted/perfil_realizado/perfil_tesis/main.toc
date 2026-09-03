@@ -1,0 +1,22 @@
+\babel@toc {spanish}{}
+\contentsline {section}{\numberline {1}Introducción}{1}{section.1}%
+\contentsline {section}{\numberline {2}Antecedentes del problema de investigación}{1}{section.2}%
+\contentsline {section}{\numberline {3}Diagnóstico y planteamiento del problema}{2}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Planteamiento del problema}{4}{subsection.3.1}%
+\contentsline {section}{\numberline {4}Objetivo de la Investigación}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Objetivo General}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Objetivos Específicos}{5}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Justificación}{5}{section.5}%
+\contentsline {section}{\numberline {6}Aporte Teórico y Práctico}{5}{section.6}%
+\contentsline {section}{\numberline {7}Establecimiento del Título}{5}{section.7}%
+\contentsline {section}{\numberline {8}Alcance de la Investigación}{5}{section.8}%
+\contentsline {section}{\numberline {9}Hipótesis}{5}{section.9}%
+\contentsline {section}{\numberline {10}Definición y Operacionalización de las Variables}{5}{section.10}%
+\contentsline {section}{\numberline {11}Metodología Aplicada}{7}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Enfoque Metodológico}{7}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Técnica de Investigación}{7}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Delimitación Espacial y Temporal}{7}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}Población y muestra}{7}{subsection.11.4}%
+\contentsline {section}{\numberline {12}Cronograma de Actividades}{7}{section.12}%
+\contentsline {section}{Bibliografía}{8}{section.12}%
+\contentsline {section}{Anexos}{9}{section*.3}%

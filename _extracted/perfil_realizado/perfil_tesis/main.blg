@@ -1,0 +1,57 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 8 items.
+The style file: apalike.bst
+Reallocating 'name_of_file' (item size: 1) to 7 items.
+Database file #1: biblio.bib
+Too many commas in name 1 of "Diggle, P., Gratton, R." for entry diggle1984
+while executing---line 1023 of file apalike.bst
+Too many commas in name 1 of "Diggle, P., Gratton, R." for entry diggle1984
+while executing---line 1023 of file apalike.bst
+Warning--can't use both author and editor fields in brauer2010
+Too many commas in name 1 of "Diggle, P., Gratton, R." for entry diggle1984
+while executing---line 1098 of file apalike.bst
+Warning--can't use both author and editor fields in gelman2013
+You've used 5 entries,
+            1935 wiz_defined-function locations,
+            504 strings with 4601 characters,
+and the built_in function-call counts, 1985 in all, are:
+= -- 192
+> -- 79
+< -- 4
++ -- 28
+- -- 26
+* -- 159
+:= -- 343
+add.period$ -- 16
+call.type$ -- 5
+change.case$ -- 36
+chr.to.int$ -- 5
+cite$ -- 7
+duplicate$ -- 82
+empty$ -- 139
+format.name$ -- 35
+if$ -- 392
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 7
+newline$ -- 28
+num.names$ -- 15
+pop$ -- 39
+preamble$ -- 1
+purify$ -- 38
+quote$ -- 0
+skip$ -- 63
+stack$ -- 0
+substring$ -- 119
+swap$ -- 16
+text.length$ -- 1
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 26
+warning$ -- 2
+while$ -- 15
+width$ -- 0
+write$ -- 66
+(There were 3 error messages)

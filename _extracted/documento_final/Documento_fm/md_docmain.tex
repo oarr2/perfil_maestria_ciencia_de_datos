@@ -1,0 +1,93 @@
+\documentclass[11pt, oneside, openany]{book}
+\usepackage[spanish, es-tabla]{babel} 
+\usepackage[utf8]{inputenc}          
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb,latexsym}
+\usepackage{graphicx}
+\usepackage{subcaption} 
+\usepackage{float}
+\usepackage{xcolor}     
+
+% CONFIGURACIÓN APA (BIBLATEX) 
+%\usepackage[backend=biber, style=apa, lang=spanish]{biblatex}  %apa7
+\usepackage[backend=biber, style=apa6, language=spanish]{biblatex} %apa6
+
+\addbibresource{biblio.bib} % Tu archivo de base de datos bibliográfica
+% =====================================================================
+
+\usepackage{geometry}
+\geometry{verbose,
+		  tmargin=2.5cm,
+		  bmargin=2.5cm,
+		  lmargin=3cm,
+		  rmargin=3cm}
+
+\renewcommand{\baselinestretch}{1.05}
+\renewcommand{\qedsymbol}{$\bigstar$}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+\centering
+{\fontsize{14pt}{18pt}\selectfont\bfseries
+    UNIVERSIDAD MAYOR DE SAN ANDRÉS \\
+    FACULTAD DE CIENCIAS PURAS Y NATURALES \\
+    CARRERA DE ESTADÍSTICA \\
+    MAESTRÍA EN CIENCIA Y ANÁLISIS DE DATOS \par}
+
+\vspace{1.5cm}
+\includegraphics[width=4cm, keepaspectratio]{Umsa-logo}
+\vspace{1.5cm}
+
+{\LARGE\bfseries TÍTULO DE TESIS DE MAESTRIA \par}
+
+\vspace{1cm}
+{\large\bfseries TESIS DE MAESTRÍA \par}
+
+\vfill
+
+\begin{center}
+    \large
+    \begin{tabular}{l p{0.5\textwidth}}
+        \textbf{Postulante:} & XXXXXX \\
+        \textbf{Tutor:}      & Dr. XXXXX \\
+    \end{tabular}
+\end{center}
+
+\vfill
+
+{\large\bfseries 
+    La Paz -- Bolivia \\
+    2026 \par}
+\end{titlepage}
+\cleardoublepage
+% =================================================
+
+\frontmatter
+\include{pref}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\include{nociones_generales} 
+
+\include{marco_teorico1}     
+% \include{Marco_Practico}  
+\include{conclurecomend}     
+
+% --- SECCIÓN DE ANEXOS ---
+\backmatter 
+\typeout{Apéndices}
+\appendix
+\renewcommand{\chaptername}{Anexo} 
+\include{anexosA}      
+
+% --- BIBLIOGRAFÍA EN FORMATO APA ---
+\printbibliography[title={Bibliografía}] 
+% Nota: Reemplazamos \bibliographystyle y \bibliography por \printbibliography
+
+\end{document}

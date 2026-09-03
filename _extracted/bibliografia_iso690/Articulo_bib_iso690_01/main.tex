@@ -1,0 +1,93 @@
+\documentclass[11pt, a4paper]{article}
+
+% Soporte para idioma español
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{csquotes} 
+
+\usepackage[
+    top=2.5cm,      % Margen superior
+    bottom=2.5cm,   % Margen inferior
+    left=3cm,       % Margen izquierdo
+    right=3cm       % Margen derecho
+]{geometry}
+
+
+\makeatletter
+\newcommand{\iso@mainlang}{spanish}
+\makeatother
+
+% Configuración de la bibliografía (Estilo ISO 690)
+\usepackage[style=iso-numeric, currentlang]{biblatex}  %iso-numeric, iso-authoryear
+\addbibresource{referenciasiso.bib}
+
+% Enlaces e hipervínculos
+\usepackage{xcolor}
+\definecolor{bordeCita}{RGB}{120, 160, 200} 
+\definecolor{bordeLink}{RGB}{200, 130, 130} 
+\definecolor{bordeUrl}{RGB}{110, 180, 140}  
+
+\usepackage[
+    colorlinks=false,          
+    pdfborder={0 0 1},         
+    pdfborderstyle={/S/S/W 0.5}, 
+    citebordercolor=bordeCita, % Color del cuadro para las citas
+    linkbordercolor=bordeLink, % Color del cuadro para links internos (índice, figuras)
+    urlbordercolor=bordeUrl,   % Color del cuadro para URLs externas
+    breaklinks=true            % Permite que los cuadros se rompan si el link va a dos renglones
+]{hyperref}
+
+
+\usepackage{setspace}
+\onehalfspacing
+
+
+\title{Artículo Científico}
+\author{Nombre del Autor}
+\date{\today}
+
+\usepackage{lipsum}
+
+%%---------- pies de pagina numeracion
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{} % Borra configuraciones
+
+% ENCABEZADO
+\lhead{A} % Texto a la IZQUIERDA
+\chead{B} % Texto al CENTRO
+\rhead{C} % Texto a la DERECHA
+
+% PIE DE PÁGINA
+\cfoot{\thepage} % Número al centro
+\rfoot{\thepage} % Número a la derecha
+
+\renewcommand{\headrulewidth}{0pt} 
+\renewcommand{\footrulewidth}{0pt}
+%%----------
+
+\begin{document}
+
+\maketitle
+
+\section{Introducción}
+
+\noindent Este es un ejemplo de texto donde citamos un libro siguiendo el formato autor-año \cite{ejemploLibro}. 
+También podemos citar un artículo de revista científica \cite{ejemploArticulo}.
+
+\lipsum[1].\\
+
+
+La primera de todas las ventajas es la razón \supercite{knuth1990virtual}.\\
+
+
+Del lugar que no quiero recordarme \parencite{knuth1990virtual}. \\
+
+Para que si todo ya esta \cite{knuth1990virtual}.\\
+
+\lipsum[1]
+
+\newpage
+
+\printbibliography[title={Bibliografía}]
+    
+\end{document}

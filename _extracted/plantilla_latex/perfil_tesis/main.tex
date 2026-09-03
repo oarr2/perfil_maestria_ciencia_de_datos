@@ -1,0 +1,207 @@
+\documentclass[12pt]{article}
+
+% --- Paquetes para Gráficos y Colores ---
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+
+% --- Idioma y Fuentes ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish, es-tabla]{babel} 
+% Cambiar el nombre del índice de "Índice" a "Contenido"
+\addto\captionsspanish{\renewcommand{\contentsname}{Contenido}}
+
+% --- Bibliografía (Estilo APA) ---
+\usepackage[round]{natbib}
+
+% --- Configuración de Páginas y Márgenes ---
+\usepackage{geometry}
+\geometry{
+  tmargin=2.5cm,
+  bmargin=2.5cm,
+  lmargin=3cm,
+  rmargin=3cm
+}
+
+\usepackage{setspace}
+\setstretch{1.5} % Interlineado 1.5 uniforme
+
+% --- Enlaces y Marcadores PDF ---
+\usepackage{hyperref}		  
+\hypersetup{
+    colorlinks=false,   
+    linkcolor=black,   
+    urlcolor=blue
+}	  
+
+%\usepackage{pdflscape} 
+\usepackage{lscape}
+
+\usepackage{ragged2e} 
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X} 
+\begin{document}
+
+% ==============================================================================
+% PORTADA
+% ==============================================================================
+\begin{titlepage}
+\begin{center}
+
+    {\fontsize{14pt}{11pt}\selectfont\bfseries 
+        UNIVERSIDAD MAYOR DE SAN ANDRÉS \\
+        FACULTAD DE CIENCIAS PURAS Y NATURALES \\
+        CARRERA DE ESTADÍSTICA \\
+        MAESTRÍA EN CIENCIA Y ANÁLISIS DE DATOS\par}      
+    \vspace{1.5cm}
+    
+    % Asegúrate de tener "Umsa-logo.png" o .jpg en la misma carpeta
+    \includegraphics[width=4cm]{Umsa-logo} 
+    
+    \vspace{1.5cm}
+    {\fontsize{16pt}{20pt}\selectfont\bfseries TÍTULO DEL PERFIL\par}
+    
+    \vspace{1cm}
+    {\large\bfseries PERFIL DE TESIS DE MAESTRÍA\par}
+    
+    \vfill 
+
+    \large
+        \textbf{Postulante:} XXXXXX \\
+        \textbf{Tutor:} Dr. XXXXX 
+   
+    
+    \vspace{1cm}
+    {\large \textbf{La Paz - Bolivia} \\ \textbf{2026}\par}
+
+\end{center}
+\end{titlepage}
+
+% ==============================================================================
+% ÍNDICE (CONTENIDO)
+% ==============================================================================
+\pagenumbering{Roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ==============================================================================
+% CUERPO DEL DOCUMENTO
+% ==============================================================================
+\section{Introducción}
+
+\section{Antecedentes del problema de investigación}
+La noción de este trabajo investigativo se basa en los trabajos de \citet{Turner2014}.
+Tomando las ideas generales de los autores \citet{brauer2010}.
+
+Como se menciona en la parte del planteamiento en la sección, etc, etc, ...
+
+\section{Diagnóstico y planteamiento del problema}
+\subsection{Planteamiento del problema}
+
+\section{Objetivo de la Investigación}
+\subsection{Objetivo General}
+El objetivo General \citep{Turner2014}.
+
+\subsection{Objetivos Específicos}
+Los Objetivos específicos.
+
+\section{Justificación}
+
+\section{Aporte Teórico y Práctico}
+
+\section{Establecimiento del Título}
+
+\section{Alcance de la Investigación}
+
+\section{Hipótesis}
+
+\section{Definición y Operacionalización de las Variables}
+\clearpage % Fuerza el salto a una página limpia antes de rotar
+
+\begin{landscape} % horizontal
+\pagestyle{empty} % Quita números de página temporalmente si deseas maximizar el espacio
+
+\renewcommand{\arraystretch}{1.4}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Matriz de Operacionalización de Variables }
+\vspace{0.3cm}
+% Aplicamos las nuevas columnas dinámicas P y Y para evitar el encogimiento de texto
+\begin{tabularx}{\linewidth}{|P{3.5cm}|Y|Y|P{3.2cm}|Y|P{2.5cm}|}
+\hline
+\textbf{VARIABLE} & \textbf{DEFINICIÓN CONCEPTUAL} & \textbf{DEFINICIÓN OPERACIONAL} & \textbf{DIMENSIONES} & \textbf{INDICADOR} & \textbf{TIPO DE DATO} \\ \hline
+
+% FILA 1: Variable Independiente
+\multirow{7}{=}{\textbf{Variable independiente:} Modelo de Red Neuronal Convolucional tipo AGP} & 
+Algoritmo de aprendizaje profundo diseñado para la extracción automática de características espaciales en imágenes de tomografía computarizada (TC) (y otras definiciones relacionadas al AGP) & 
+Desarrollo y despliegue en un programa tipo pipeline en Python utilizando paquetes como PyTorch/TensorFlow para clasificar TC de tórax extraídas del hospital en el año 2026. & 
+Arquitectura software & 
+- Tipo de arquitectura (ej. ResNet50). & 
+- Cuantitativo \\ \cline{4-6}
+& & & Configuración de los datos de entrenamiento & 
+- Funciones de optimización matemática \newline 
+- Coeficiente de regularización \newline 
+$\cdot$ \newline 
+- (Otros) & 
+- Cuantitativo \newline 
+- Continuo / Discreto \\ \hline
+
+% FILA 2: Variable Dependiente
+\multirow{6}{=}{\textbf{Variable Dependiente:} Precisión en la detección temprana} & 
+Nivel de acierto y concordancia biológica del diagnóstico generado por el modelo respecto al estado real del paciente & 
+Cálculo de métricas de clasificación binaria (o multiclase) al contrastar las predicciones de la CNN contra las etiquetas reales del dataset & 
+Capacidad de detección (Clínica) & 
+- Sensibilidad (Recall) \newline 
+- Especificidad & 
+- Cuantitativo / continuo \newline 
+- Cuantitativo / continuo \\ \cline{4-6}
+& & & Robustez del clasificador & 
+- AUC-ROC & 
+- Cuantitativo / continuo \\ \hline
+\end{tabularx}
+\end{table}
+
+\end{landscape} % <--- TERMINA LA HOJA HORIZONTAL Y CIERRA EL ENTORNO
+\clearpage
+
+\pagestyle{plain} % Restablece la numeración estándar para las páginas siguientes
+
+\section{Metodología Aplicada}
+
+\subsection{Enfoque Metodológico}
+
+\subsection{Técnica de Investigación}
+
+\subsection{Delimitación Espacial y Temporal}
+
+\subsection{Población y muestra}
+
+\section{Cronograma de Actividades}
+
+\newpage
+
+% ==============================================================================
+% BIBLIOGRAFÍA
+% ==============================================================================
+\addcontentsline{toc}{section}{Bibliografía}
+\bibliographystyle{apalike} 
+\bibliography{biblio}
+
+% ==============================================================================
+% ANEXOS
+% ==============================================================================
+\newpage
+\section*{Anexos}
+\addcontentsline{toc}{section}{Anexos} 
+
+En los anexos se registran: cuadros estadísticos, diagramas, esquemas, [fotografías, mapas, ejemplo de un cuestionario de entrevista], etc., que se acompañan al final para respaldar el trabajo.  
+
+\end{document}

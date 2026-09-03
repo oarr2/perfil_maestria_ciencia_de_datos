@@ -1,0 +1,30 @@
+\boolfalse {citerequest}\boolfalse {citetracker}\boolfalse {pagetracker}\boolfalse {backtracker}\relax 
+\babel@toc {spanish}{}
+\defcounter {refsection}{0}\relax 
+\contentsline {chapter}{\numberline {1}Nociones Generales}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {1.1}Introducción}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {1.2}Antecedentes del problema de investigación}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {1.3}Diagnóstico y planteamiento del problema}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {subsection}{\numberline {1.3.1}Planteamiento del problema}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {1.4}Objetivo de la Investigación}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {subsection}{\numberline {1.4.1}Objetivo General}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {subsection}{\numberline {1.4.2}Objetivos Específicos}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {1.5}Justificación}{1}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {chapter}{\numberline {2}Marco Teorico Nombre}{2}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {2.1}Distribución univariante}{2}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {chapter}{\numberline {3}Conclusiones y Recomendaciones}{4}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {section}{\numberline {3.1}Conclusiones}{4}{}%
+\defcounter {refsection}{0}\relax 
+\contentsline {chapter}{Demostraciones ...}{5}{}%

@@ -1,0 +1,32 @@
+\begin{thebibliography}{}
+
+\bibitem[Brauer and Castillo, 2010]{brauer2010}
+Brauer, F. and Castillo, C. (2010).
+\newblock {\em Mathematical Models in Population Biology and Epidemiology}.
+\newblock Springer.
+
+\bibitem[Diggle, 1984]{diggle1984}
+Diggle, P., G.~R. (1984).
+\newblock Monte carlo methods of inference for implicit statistical models.
+\newblock {\em Journal of the Royal Statistical Society. Series B
+  (Methodological)}.
+
+\bibitem[Gelman et~al., 2013]{gelman2013}
+Gelman, A., Carlin, J.~B., Stern, H.~S., and Rubin~Donald, B. (2013).
+\newblock {\em Bayesian data analysis}.
+\newblock Chapman \& Hall/CRC Texts in Statistical Science.
+
+\bibitem[Mateu-Figueras et~al., 2003]{mateu2003}
+Mateu-Figueras, G., Martín-Fernández, J.~A., Pawlowsky-Glahn, V., and
+  Barceló-Vidal, C. (2003).
+\newblock El problema del análisis estadístico de datos composicionales.
+\newblock In {\em Actas del XXVII Congreso Nacional de Estadística e
+  Investigación Operativa}, pages 480--488, Lleida, España. Edicions de la
+  Universitat de Lleida.
+
+\bibitem[Turner and Sederberg, 2014]{Turner2014}
+Turner, B. and Sederberg, P. (2014).
+\newblock A generalized likelihood free method for posterior estimation.
+\newblock {\em Psychonomic Bulletin Review}, 21(2):227--250.
+
+\end{thebibliography}

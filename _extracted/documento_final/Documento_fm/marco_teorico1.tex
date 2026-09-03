@@ -1,0 +1,63 @@
+\chapter{Marco Teorico Nombre}
+
+\section{Distribución univariante}
+
+   La distribución normal asimétrica univariante, conocida en
+   literatura inglesa como \textit{skew-normal}, fue introducida y
+   detallada por \cite{AZZ05}.
+
+    \newtheorem{def1}{Definición}[section]
+    \begin{def1}[Azzalini]
+       Dada una variable aleatoria z, se dice que tiene una
+       distribución normal asimétrica continua, cuya función de
+       densidad es:
+       \begin{equation}\label{fdp asimetrica}
+       f(z)=2\phi(z)\Phi(\lambda z ), \qquad \lambda ,z \in
+       \mathbb{R}
+       \end{equation}
+       Donde: \\
+\begin{equation*}
+    \begin{split}
+    \phi(z) & = \frac{1}{\sqrt{2 \pi}} e^{-\frac{1}{2}z^2}, \qquad z \in
+       \mathbb{R}\\
+     \Phi(\lambda z) & = \int_{-\infty}^{\lambda z} \phi(u) du \\
+     \end{split}
+\end{equation*}
+
+     Es la función de densidad y de distribución normal estándar
+respectivamente, cuya notación es la siguiente:
+$ z \thicksim \mathcal{SN}(\lambda)$.\\
+
+     \end{def1}
+
+Tomando en cuenta las propiedades de la densidad y distribución
+normal puede demostrarse que la función (\ref{fdp asimetrica}) es
+una función de densidad.
+
+\begin{equation*}
+\begin{split}
+     \int_{-\infty}^{\infty}f(z)dz&= \int_{-\infty}^{\infty}2\phi(z)\Phi(\lambda
+     z)dz=\int_{-\infty}^{0}2\phi(z)\Phi(\lambda z)dz+\int_{0}^{\infty}2\phi(z)\Phi(\lambda z)dz\\
+     & =2 \Big(\int_{0}^{\infty} \phi(-z)\Phi(-\lambda z )dz+ \int_{0}^{\infty}\phi(z)\Phi(\lambda
+     z)dz\Big)\\
+     & =2 \Big(\int_{0}^{\infty} \phi(z)\big(1- \Phi(\lambda z )\big)dz+ \int_{0}^{\infty}\phi(z)\Phi(\lambda
+     z)dz\Big)\\
+     & = 2\int_{0}^{\infty}\phi(z)dz =1.
+\end{split}
+\end{equation*}
+
+ El parámetro $\lambda$ es un indicador de asimetría de la distribución,
+ tal que su dominio es toda la recta real, cuando $\lambda = 0$ se
+ obtiene la forma de una $\mathcal{N}(0,1)$, y cuando  $\lambda
+ \rightarrow \pm \infty$ la distribución tiende a una normal
+ truncada en el punto $0$. La asimetría crece a medida  que el valor
+ absoluto del parámetro $\lambda$ aumenta tal que, a partir  del
+ valor $\lambda = 20$, aquel incremento es ligeramente inapreciable.
+ Para valores $\lambda$ positivos se obtiene una distribución
+ asimétrica con una cola prolongada a la derecha y para valores
+ $\lambda$ negativos se tiene una distribución asimétrica con una
+ cola prolongada a la izquierda. \\
+ 
+ 
+En circunstancias lógicas dadas por \cite{DREZNER89}
+ 

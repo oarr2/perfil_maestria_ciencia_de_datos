@@ -1,0 +1,131 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.1 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{apa/global//global/global}
+    \entry{AZZ05}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=d2c608e202b4078c16db797da578a7a0}{%
+           family={Azzalini},
+           familyi={A\bibinitperiod},
+           given={Adelchi},
+           giveni={A\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{d2c608e202b4078c16db797da578a7a0}
+      \strng{fullhash}{d2c608e202b4078c16db797da578a7a0}
+      \strng{bibnamehash}{d2c608e202b4078c16db797da578a7a0}
+      \strng{authorbibnamehash}{d2c608e202b4078c16db797da578a7a0}
+      \strng{authornamehash}{d2c608e202b4078c16db797da578a7a0}
+      \strng{authorfullhash}{d2c608e202b4078c16db797da578a7a0}
+      \field{sortinit}{A}
+      \field{sortinithash}{a3dcedd53b04d1adfd5ac303ecd5e6fa}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Scandinavian Journal of Statistics}
+      \field{title}{The Skew - Normal Distribution and Related Multivariate Families}
+      \field{volume}{1}
+      \field{year}{2005}
+      \field{pages}{28}
+      \range{pages}{1}
+    \endentry
+    \entry{DREZNER89}{article}{}
+      \name{author}{1}{}{%
+        {{un=0,uniquepart=base,hash=86dc8dd5c83fd2ef0b176cf501bfd4cc}{%
+           family={Drezner},
+           familyi={D\bibinitperiod},
+           given={Zvi},
+           giveni={Z\bibinitperiod},
+           givenun=0}}%
+      }
+      \strng{namehash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \strng{fullhash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \strng{bibnamehash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \strng{authorbibnamehash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \strng{authornamehash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \strng{authorfullhash}{86dc8dd5c83fd2ef0b176cf501bfd4cc}
+      \field{sortinit}{D}
+      \field{sortinithash}{c438b3d5d027251ba63f5ed538d98af5}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Gordon and Breach, Sciencie Publishers, Inc.}
+      \field{title}{On The Computation Of The Bivariate Normal Integral}
+      \field{volume}{35}
+      \field{year}{1989}
+      \field{pages}{8}
+      \range{pages}{1}
+    \endentry
+    \entry{egozcue2005groups}{article}{}
+      \name{author}{2}{}{%
+        {{un=0,uniquepart=base,hash=1808dc536401361cdab1718ff08e7bd5}{%
+           family={Egozcue},
+           familyi={E\bibinitperiod},
+           given={Juan\bibnamedelima José},
+           giveni={J\bibinitperiod\bibinitdelim J\bibinitperiod},
+           givenun=0}}%
+        {{un=0,uniquepart=base,hash=2eea4c7d7a1051871715333c665f5c27}{%
+           family={Pawlowsky-Glahn},
+           familyi={P\bibinithyphendelim G\bibinitperiod},
+           given={Vera},
+           giveni={V\bibinitperiod},
+           givenun=0}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \strng{fullhash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \strng{bibnamehash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \strng{authorbibnamehash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \strng{authornamehash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \strng{authorfullhash}{5d5cdfc40d6771dcfba61e2eef5ca574}
+      \field{sortinit}{E}
+      \field{sortinithash}{c554bd1a0b76ea92b9f105fe36d9c7b0}
+      \field{extradatescope}{labelyear}
+      \field{labeldatesource}{year}
+      \true{uniqueprimaryauthor}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Mathematical Geology}
+      \field{number}{7}
+      \field{title}{Groups of parts and their balances in compositional data analysis}
+      \field{volume}{37}
+      \field{year}{2005}
+      \field{pages}{795\bibrangedash 828}
+      \range{pages}{34}
+      \verb{doi}
+      \verb 10.1007/s11004-005-7381-9
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/article/10.1007/s11004-005-7381-9
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/article/10.1007/s11004-005-7381-9
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

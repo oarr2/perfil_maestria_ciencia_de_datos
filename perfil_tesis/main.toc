@@ -1,0 +1,36 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{\numberline {1}Introducción}{1}{section.1}%
+\contentsline {section}{\numberline {2}Antecedentes del problema de investigación}{2}{section.2}%
+\contentsline {section}{\numberline {3}Diagnóstico y planteamiento del problema}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Diagnóstico}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Planteamiento del problema}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Pregunta de investigación}{7}{subsection.3.3}%
+\contentsline {section}{\numberline {4}Objetivo de la Investigación}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Objetivo General}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Objetivos Específicos}{7}{subsection.4.2}%
+\contentsline {section}{\numberline {5}Justificación}{8}{section.5}%
+\contentsline {section}{\numberline {6}Aporte Teórico y Práctico}{9}{section.6}%
+\contentsline {section}{\numberline {7}Establecimiento del Título}{9}{section.7}%
+\contentsline {section}{\numberline {8}Alcance de la Investigación}{9}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Testbeds considerados}{10}{subsection.8.1}%
+\contentsline {section}{\numberline {9}Hipótesis}{11}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Hipótesis de investigación}{11}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Hipótesis nula}{12}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Hipótesis alternativa}{12}{subsection.9.3}%
+\contentsline {section}{\numberline {10}Definición y Operacionalización de las Variables}{12}{section.10}%
+\contentsline {section}{\numberline {11}Metodología Aplicada}{15}{section.11}%
+\contentsline {subsection}{\numberline {11.1}Enfoque Metodológico}{15}{subsection.11.1}%
+\contentsline {subsection}{\numberline {11.2}Modelo de regresión logística condicional}{15}{subsection.11.2}%
+\contentsline {subsection}{\numberline {11.3}Diseño experimental}{16}{subsection.11.3}%
+\contentsline {subsection}{\numberline {11.4}Técnica de Investigación}{19}{subsection.11.4}%
+\contentsline {subsection}{\numberline {11.5}Anonimización y confidencialidad}{20}{subsection.11.5}%
+\contentsline {subsection}{\numberline {11.6}Ground truth}{20}{subsection.11.6}%
+\contentsline {subsection}{\numberline {11.7}Entrenamiento y evaluación}{21}{subsection.11.7}%
+\contentsline {subsection}{\numberline {11.8}Supuestos y diagnóstico del modelo}{22}{subsection.11.8}%
+\contentsline {subsection}{\numberline {11.9}Métricas de evaluación}{22}{subsection.11.9}%
+\contentsline {subsection}{\numberline {11.10}Análisis estadístico}{23}{subsection.11.10}%
+\contentsline {subsection}{\numberline {11.11}Delimitación Espacial y Temporal}{24}{subsection.11.11}%
+\contentsline {subsection}{\numberline {11.12}Población y muestra}{24}{subsection.11.12}%
+\contentsline {section}{\numberline {12}Cronograma de Actividades}{26}{section.12}%
+\contentsline {section}{Bibliografía}{27}{table.5}%
+\contentsline {section}{Anexos}{29}{section*.3}%
