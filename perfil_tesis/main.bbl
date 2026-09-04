@@ -1,24 +1,24 @@
 \begin{thebibliography}{}
 
-\bibitem[Agresti, 2013]{agresti2013categorical}
-Agresti, A. (2013).
-\newblock {\em Categorical Data Analysis}.
-\newblock Wiley, Hoboken, NJ, 3 edition.
-
 \bibitem[Barata et~al., 2026]{barata2026survey}
 Barata, L.~M. et~al. (2026).
 \newblock Anomaly detection and root-cause identification in microservices: a survey.
 \newblock {\em Cluster Computing}, 29(309).
 
+\bibitem[Breiman, 2001]{breiman2001random}
+Breiman, L. (2001).
+\newblock Random forests.
+\newblock {\em Machine Learning}, 45(1):5--32.
+
+\bibitem[Burges, 2010]{burges2010lambdamart}
+Burges, C. J.~C. (2010).
+\newblock From ranknet to lambdarank to lambdamart: An overview.
+\newblock Technical Report MSR-TR-2010-82, Microsoft Research.
+
 \bibitem[{eBay Tech Blog}, 2020]{ebayGroot}
 {eBay Tech Blog} (2020).
 \newblock Groot: ebay's event-graph-based approach for root cause analysis.
 \newblock Articulo tecnico industrial.
-
-\bibitem[Gan et~al., 2019]{gan2019deathstarbench}
-Gan, Y. et~al. (2019).
-\newblock An open-source benchmark suite for microservices and their hardware-software implications for cloud and edge systems.
-\newblock In {\em Proceedings of the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems}.
 
 \bibitem[Gan et~al., 2021]{gan2021sage}
 Gan, Y., Liang, M., Dev, S., Lo, D., and Delimitrou, C. (2021).
@@ -29,6 +29,11 @@ Gan, Y., Liang, M., Dev, S., Lo, D., and Delimitrou, C. (2021).
 {GitHub Docs} (2026).
 \newblock Events that trigger workflows: deployment and deployment\_status.
 \newblock Documentacion oficial.
+
+\bibitem[Järvelin and Kekäläinen, 2002]{jarvelin2002cumulated}
+Järvelin, K. and Kekäläinen, J. (2002).
+\newblock Cumulated gain-based evaluation of ir techniques.
+\newblock {\em ACM Transactions on Information Systems}, 20(4):422--446.
 
 \bibitem[{Kubernetes}, 2026a]{kubernetesDeployments}
 {Kubernetes} (2026a).
@@ -45,40 +50,15 @@ Liu, D., He, C., Peng, X., Lin, F., Zhang, C., Gong, S., Li, Z., Ou, J., and Wu,
 \newblock Microhecl: High-efficient root cause localization in large-scale microservice systems.
 \newblock In {\em Proceedings of the IEEE/ACM 43rd International Conference on Software Engineering: Software Engineering in Practice}, pages 338--347.
 
-\bibitem[Manning et~al., 2008]{manning2008ir}
-Manning, C.~D., Raghavan, P., and Schütze, H. (2008).
-\newblock {\em Introduction to Information Retrieval}.
-\newblock Cambridge University Press, Cambridge.
-
-\bibitem[McFadden, 1974]{mcfadden1974conditional}
-McFadden, D. (1974).
-\newblock Conditional logit analysis of qualitative choice behavior.
-\newblock In Zarembka, P., editor, {\em Frontiers in Econometrics}, pages 105--142. Academic Press, New York.
-
 \bibitem[{OpenTelemetry}, 2026a]{opentelemetryObservabilityPrimer}
 {OpenTelemetry} (2026a).
 \newblock Observability primer.
 \newblock Documentacion oficial.
 
-\bibitem[{OpenTelemetry}, 2026b]{opentelemetryDemo}
+\bibitem[{OpenTelemetry}, 2026b]{opentelemetrySpecOverview}
 {OpenTelemetry} (2026b).
-\newblock Opentelemetry demo.
-\newblock Documentacion oficial.
-
-\bibitem[{OpenTelemetry}, 2026c]{opentelemetryDemoKubernetes}
-{OpenTelemetry} (2026c).
-\newblock Opentelemetry demo chart.
-\newblock Documentacion oficial.
-
-\bibitem[{OpenTelemetry}, 2026d]{opentelemetrySpecOverview}
-{OpenTelemetry} (2026d).
 \newblock Opentelemetry specification overview.
 \newblock Documentacion oficial.
-
-\bibitem[Train, 2009]{train2009discrete}
-Train, K.~E. (2009).
-\newblock {\em Discrete Choice Methods with Simulation}.
-\newblock Cambridge University Press, Cambridge, 2 edition.
 
 \bibitem[Wang and Qi, 2024]{wang2024survey}
 Wang, T. and Qi, G. (2024).

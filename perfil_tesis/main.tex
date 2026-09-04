@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{url}
@@ -106,85 +107,167 @@ Durante la operación de este tipo de sistemas pueden presentarse incidentes, en
 
 La localización de la causa raíz es difícil porque los servicios dependen unos de otros. Si un servicio de pagos aumenta su latencia después de un cambio, el servicio de reservas también puede mostrar tiempos de respuesta elevados porque necesita comunicarse con pagos para completar la operación. Posteriormente, el usuario puede observar la degradación en la interfaz principal del sistema. En consecuencia, el lugar donde el síntoma es más visible no necesariamente coincide con el servicio que originó el incidente.
 
-Para estudiar estos incidentes se utiliza telemetría, es decir, datos generados durante la operación del sistema para describir su comportamiento. En esta investigación se consideran tres tipos principales de información. Las métricas son medidas numéricas, como tiempo de respuesta, tasa de errores, uso de CPU o memoria y cantidad de solicitudes. Las trazas distribuidas registran el recorrido de una solicitud a través de los distintos servicios que participan en su procesamiento, lo que ayuda a reconstruir relaciones entre componentes. Los eventos de despliegue registran la puesta en funcionamiento de una nueva versión o cambio de un servicio, por ejemplo qué servicio cambió, cuándo cambió y qué versión fue instalada.
+Para estudiar estos incidentes se utiliza telemetría, es decir, datos generados durante la operación del sistema para describir su comportamiento. En esta investigación se consideran tres fuentes principales de información. Las métricas son medidas numéricas, como tiempo de respuesta, tasa de errores, uso de CPU o memoria y cantidad de solicitudes. Las trazas distribuidas registran el recorrido de una solicitud a través de los distintos servicios que participan en su procesamiento, lo que ayuda a reconstruir relaciones entre componentes. Los eventos de despliegue registran la puesta en funcionamiento de una nueva versión o cambio de un servicio, por ejemplo qué servicio cambió, cuándo cambió y qué versión fue instalada.
 
-Las métricas y trazas describen qué ocurrió durante el funcionamiento del sistema; los eventos de despliegue agregan información sobre cambios recientes del software. Esta información adicional no demuestra por sí sola que un despliegue haya causado un incidente, pero puede aportar evidencia útil para priorizar servicios candidatos a causa raíz. En la implementación experimental podrán utilizarse herramientas como OpenTelemetry para recolectar telemetría y Kubernetes para ejecutar microservicios, pero dichas tecnologías son medios de instrumentación y no modifican el problema estadístico central \citep{opentelemetryObservabilityPrimer,opentelemetrySpecOverview,kubernetesDeployments}.
+Las métricas y trazas describen qué ocurrió durante el funcionamiento del sistema; los eventos de despliegue agregan información sobre cambios recientes del software. Esta información adicional no demuestra por sí sola que un despliegue haya causado un incidente, pero puede aportar evidencia útil para priorizar servicios candidatos a causa raíz. La investigación se desarrollará utilizando como fuente principal información operacional anonimizada de un sistema real de reservas perteneciente a una empresa boliviana. Esta decisión permite analizar incidentes históricos, comportamiento operacional real, despliegues reales y propagación observada de síntomas, aunque la calidad de la evidencia dependerá de la disponibilidad y consistencia de los registros.
 
-El presente perfil propone evaluar si las variables derivadas de eventos de despliegue aportan valor incremental para mejorar el ranking de servicios candidatos a causa raíz. Para realizar esta comparación se empleará un modelo de regresión logística condicional que asignará una probabilidad relativa a los servicios candidatos dentro de cada incidente. El estudio comparará tres configuraciones del mismo modelo: M1, basada en métricas; M2, basada en métricas más trazas distribuidas; y M3, basada en métricas, trazas distribuidas y variables derivadas de eventos de despliegue. La comparación principal será M3 frente a M2, sin asumir previamente que M3 será superior.
+El presente perfil propone evaluar si las variables derivadas de eventos de despliegue aportan valor incremental para mejorar el ranking de servicios candidatos a causa raíz cuando ya se dispone de métricas y trazas distribuidas. El modelo principal será LambdaMART, un método de \textit{Learning-to-Rank} basado en árboles potenciados que aprende una función de scoring para ordenar candidatos. Como modelo de comparación se utilizará Random Forest, entendido como clasificador no lineal que estima una probabilidad o score por combinación incidente-servicio; su salida se usará posteriormente para ordenar los servicios candidatos. La comparación científica principal será entre LambdaMART con y sin variables de despliegue, y la comparación con Random Forest será secundaria y de robustez. La empresa propietaria del sistema no será identificada por nombre y los datos serán anonimizados antes de incorporarse al estudio.
 
 \section{Antecedentes del problema de investigación}
 
-El análisis de causa raíz en microservicios intenta identificar y priorizar el componente que originó un incidente dentro de un sistema formado por muchos servicios interdependientes. Esta tarea forma parte del campo de AIOps, término utilizado para referirse al uso de técnicas de análisis de datos, automatización y aprendizaje automático en operaciones de tecnología. Las revisiones recientes sobre RCA en microservicios coinciden en que la cantidad de componentes, la propagación de síntomas, la heterogeneidad tecnológica y el carácter dinámico de los despliegues dificultan localizar el origen de una falla \citep{wang2024survey,barata2026survey}.
+Una arquitectura de microservicios organiza una aplicación como un conjunto de servicios pequeños, desplegables de forma independiente y comunicados mediante llamadas de red. Un incidente es una degradación observable del comportamiento esperado, como aumento de latencia, errores o indisponibilidad. La causa raíz es el servicio o condición principal que origina el incidente, aunque los síntomas puedan propagarse a otros servicios. El análisis de causa raíz en microservicios intenta identificar y priorizar ese componente dentro de un sistema formado por muchos servicios interdependientes.
+
+Esta tarea forma parte del campo de AIOps, término utilizado para referirse al uso de técnicas de análisis de datos, automatización y aprendizaje automático en operaciones de tecnología. Las revisiones recientes sobre RCA en microservicios coinciden en que la cantidad de componentes, la propagación de síntomas, la heterogeneidad tecnológica y el carácter dinámico de los despliegues dificultan localizar el origen de una falla \citep{wang2024survey,barata2026survey}.
 
 Una primera familia de enfoques utiliza métricas de monitoreo. Estos métodos buscan identificar candidatos anómalos a partir de cambios cuantitativos en el comportamiento de los servicios, como latencia, tasa de errores, uso de recursos o volumen de tráfico. CausalRCA, por ejemplo, localiza causas raíz de anomalías de rendimiento a partir de datos de monitoreo y relaciones entre variables, con énfasis en ubicar servicios y métricas relevantes \citep{xin2023causalrca}. Esta familia es pertinente porque las métricas suelen estar disponibles en sistemas reales; sin embargo, una métrica alterada puede corresponder tanto al servicio causante como a un servicio afectado por propagación.
 
 Una segunda familia incorpora información sobre cómo se comunican los servicios. Las trazas distribuidas y las dependencias entre componentes permiten analizar posibles rutas por las que una anomalía se transmite dentro del sistema. En esta línea, Sage aborda la depuración de rendimiento en microservicios mediante aprendizaje automático y considera el efecto de las dependencias entre componentes \citep{gan2021sage}. MicroHECL utiliza grafos dinámicos de llamadas para analizar cadenas de propagación de anomalías y priorizar candidatos de causa raíz \citep{liu2021microhecl}. MicroIRC continúa esta tendencia hacia una localización más fina, usando información topológica ponderada y modelos de grafos \citep{microirc2024}. Estos antecedentes muestran que las relaciones entre servicios son relevantes, aunque no resuelven por completo la distinción entre causa inicial y síntoma propagado.
 
-Una tercera línea corresponde a enfoques multimodales. En este contexto, multimodal significa combinar diferentes fuentes de telemetría, por ejemplo métricas, trazas, logs y topología de servicios. Las revisiones sistemáticas reportan que los estudios recientes de RCA en microservicios combinan señales de observabilidad, modelos estadísticos, aprendizaje automático y grafos para localizar fallas \citep{wang2024survey,barata2026survey}. La combinación de señales puede enriquecer la evidencia disponible, pero también introduce desafíos metodológicos: sincronización temporal, ruido, cambios en la estructura del sistema, falta de etiquetas confiables, diferencias entre asociación y causalidad, y reproducibilidad experimental.
+En una traza distribuida, un \textit{span} representa una unidad de trabajo dentro del recorrido de una solicitud, por ejemplo una llamada a un servicio o una operación interna. Los \textit{spans} permiten estimar tiempos parciales, errores y relaciones entre servicios, por lo que son útiles para reconstruir la ruta afectada durante un incidente.
 
-Además de observar el comportamiento del sistema, puede ser útil conocer qué cambió recientemente. En sistemas operados mediante entrega continua, un despliegue representa la puesta en funcionamiento de una nueva versión, configuración o cambio de un servicio. Herramientas como OpenTelemetry apoyan la recolección de telemetría en aplicaciones distribuidas, mientras que Kubernetes registra y gestiona actualizaciones de servicios mediante recursos de despliegue \citep{opentelemetryDemo,opentelemetryDemoKubernetes,kubernetesDeployments,kubernetesEvents}. En flujos de integración y entrega continua, plataformas como GitHub Actions también exponen eventos de despliegue y estado del despliegue, lo que permite vincular cambios de software con ventanas temporales de operación \citep{githubDeploymentEvents}.
+Una tercera línea corresponde a enfoques multimodales. En este contexto, multimodal significa combinar diferentes fuentes de telemetría, por ejemplo métricas, trazas, logs y topología de servicios. Las revisiones sistemáticas reportan que los estudios recientes de RCA en microservicios combinan señales de observabilidad, modelos estadísticos, aprendizaje automático y grafos para localizar fallas \citep{wang2024survey,barata2026survey}. En esta tesis, sin embargo, los logs no formarán parte del vector principal de características; se mantendrán fuera del alcance empírico para concentrar la evaluación en métricas, trazas distribuidas y eventos de despliegue.
+
+Además de observar el comportamiento del sistema, puede ser útil conocer qué cambió recientemente. En sistemas operados mediante entrega continua, un despliegue representa la puesta en funcionamiento de una nueva versión, configuración o cambio de un servicio. Herramientas como OpenTelemetry apoyan la recolección de telemetría en aplicaciones distribuidas, mientras que plataformas de orquestación o entrega continua pueden registrar eventos de despliegue y estado del despliegue \citep{opentelemetryObservabilityPrimer,opentelemetrySpecOverview,kubernetesDeployments,kubernetesEvents,githubDeploymentEvents}. Estas tecnologías se mencionan como antecedentes y ejemplos técnicos; la herramienta concreta del sistema real de reservas no se asumirá sin evidencia documental.
 
 Los cambios operativos y despliegues han sido considerados en propuestas previas de investigación de incidentes. Por ejemplo, Groot, desarrollado en el contexto de eBay, incorpora eventos operativos, incluidos despliegues de código, dentro de grafos de eventos para priorizar causas probables \citep{ebayGroot}. Este tipo de antecedente muestra que la información sobre cambios puede ser útil para el diagnóstico. Sin embargo, su existencia no equivale a demostrar cuantitativamente cuánto aporta esa información cuando ya se dispone de métricas y trazas.
 
-La brecha que guía esta tesis es, por tanto, específica y evaluable: los trabajos existentes muestran que métricas, trazas y relaciones entre servicios pueden utilizarse para localizar causas raíz, y que los cambios operativos o despliegues pueden aportar contexto adicional. Sin embargo, permanece abierta la necesidad de medir, mediante un diseño controlado y un modelo estadístico explícito, cuánto valor incremental aportan las variables derivadas de eventos de despliegue cuando ya se consideran métricas y trazas distribuidas. Esta investigación se ubica en esa brecha mediante la comparación de configuraciones de un modelo de regresión logística condicional orientado a producir rankings de servicios candidatos a causa raíz.
+Desde el punto de vista del aprendizaje automático, el resultado esperado de esta tesis no es una clase aislada sino una lista ordenada de servicios candidatos. Por ello, el problema se formula como \textit{Learning-to-Rank}, una familia de métodos que aprende a ordenar alternativas según su relevancia. Un \textit{score} o scoring es el valor numérico que el modelo asigna a cada candidato para ordenar las alternativas. LambdaMART es una variante basada en árboles potenciados y gradientes Lambda, ampliamente utilizada para optimizar rankings en función de métricas como NDCG \citep{burges2010lambdamart}. Los árboles potenciados o \textit{boosting} combinan secuencialmente varios árboles de decisión para mejorar una función predictiva; los gradientes Lambda son señales de actualización orientadas a favorecer cambios de orden que aumenten la calidad del ranking. LambdaMART no es un algoritmo nuevo propuesto por esta tesis, sino el modelo principal elegido por su ajuste natural al resultado esperado: un ranking de servicios.
+
+Como referencia metodológica, Random Forest permite disponer de un clasificador no lineal robusto basado en ensambles de árboles \citep{breiman2001random}. Este método entrena varios árboles con variabilidad en muestras y características, y agrega sus predicciones para reducir dependencia de un único árbol. Su uso en esta tesis no lo convierte en un método \textit{Learning-to-Rank} nativo: estimará una probabilidad de causa raíz para cada candidato, esas probabilidades se ordenarán y el orden resultante se evaluará como ranking.
+
+La evaluación se apoyará en NDCG, métrica originada en recuperación de información para valorar rankings con descuento por posición \citep{jarvelin2002cumulated}. El \textit{ground truth} constituye la referencia validada utilizada para determinar cuál servicio corresponde realmente a la causa raíz de cada incidente. En esta tesis se obtendrá principalmente a partir de evidencia operacional o documental del sistema real de reservas, como tickets, reportes de incidentes, postmortems, registros operativos, evidencia de resolución o confirmación técnica del servicio responsable.
+
+\subsection{Conceptos metodológicos utilizados en la investigación}
+
+Un hiperparámetro es una decisión de configuración del modelo o del proceso de entrenamiento que se fija antes de ajustar el modelo, por ejemplo número de árboles, profundidad o tasa de aprendizaje. Randomized Search es una técnica de ajuste que evalúa combinaciones aleatorias dentro de rangos predefinidos de hiperparámetros; se adopta por su reproducibilidad, costo computacional manejable y exploración eficiente del espacio de búsqueda.
+
+La validación cruzada divide los datos en varias particiones o \textit{folds} para entrenar y evaluar modelos de forma repetida. Group K-Fold es una variante que mantiene juntas las observaciones de un mismo grupo; en esta tesis el grupo es el incidente, de modo que los servicios candidatos de un mismo incidente no aparezcan simultáneamente en entrenamiento y prueba.
+
+El sobreajuste ocurre cuando un modelo aprende patrones específicos del conjunto de entrenamiento que no generalizan a nuevos incidentes. La fuga de información o \textit{data leakage} ocurre cuando datos que no estarían disponibles en el momento de predicción, o información del conjunto de prueba, influyen indebidamente en el entrenamiento, la construcción de variables o la selección de hiperparámetros.
+
+El desbalance de clases aparece porque para cada incidente existe un servicio positivo y varios candidatos negativos. En Random Forest, \textit{class weight} se refiere al uso de pesos para compensar esta diferencia durante el aprendizaje. La importancia por permutación estima la contribución de una variable midiendo cuánto se degrada el desempeño al alterar sus valores; SHAP es una técnica de interpretabilidad que atribuye contribuciones de variables a predicciones individuales. Ambas se consideran auxiliares y no sustituyen la evaluación principal mediante ranking.
+
+La brecha que guía esta tesis es específica y evaluable: los trabajos existentes muestran que métricas, trazas y relaciones entre servicios pueden utilizarse para localizar causas raíz, y que los cambios operativos o despliegues pueden aportar contexto adicional. Sin embargo, permanece abierta la necesidad de medir, mediante una evaluación retrospectiva y comparativa sobre incidentes reales, cuánto valor incremental aportan las variables derivadas de eventos de despliegue cuando ya se consideran métricas y trazas distribuidas. Esta investigación se ubica en esa brecha mediante una representación incidente-servicio, un modelo principal LambdaMART, un modelo comparativo Random Forest y un indicador principal de validación fijado antes de observar resultados: NDCG@3.
 
 \section{Diagnóstico y planteamiento del problema}
 
 \subsection{Diagnóstico}
 
-El estudio se delimita a incidentes en arquitecturas de microservicios en los que exista una causa raíz principal validable a nivel de servicio y un conjunto identificable de servicios candidatos. Se considerarán escenarios en los que los servicios estén relacionados mediante llamadas distribuidas y se disponga de métricas, trazas distribuidas e historial de despliegues suficientes para reconstruir el contexto temporal y operativo del incidente.
+El estudio se delimita a incidentes históricos de un sistema real de reservas perteneciente a una empresa boliviana, analizado como arquitectura de microservicios siempre que exista una causa raíz principal validable a nivel de servicio y un conjunto identificable de servicios candidatos. La unidad de análisis será la combinación \textit{(incidente, servicio candidato)}. El nivel de localización será el servicio de microservicio; no se diagnosticará línea de código, commit, pod específico, host, span individual, usuario, recurso cloud ni causa organizacional.
 
-Para cada incidente se considerará el historial de despliegues ocurrido dentro de una ventana temporal previa al inicio del incidente. Conceptualmente, esta ventana se define como $W_i = [t_{\text{incidente}}-\tau, t_{\text{incidente}}]$, donde $t_{\text{incidente}}$ representa el instante de inicio del incidente y $\tau$ la amplitud de la ventana temporal. El valor de $\tau$ será definido durante el diseño experimental detallado y fijado antes de la evaluación final, manteniéndose igual para las configuraciones comparadas. Esta delimitación no exige que todos los incidentes tengan un despliegue reciente; exige que exista historial de despliegues disponible para determinar si cada servicio candidato fue desplegado o no dentro de la ventana.
+La formulación principal considerará una única causa raíz principal por incidente. Quedarán excluidos los incidentes multicausales inseparables, los casos cuya causa raíz esté fuera del conjunto de servicios estudiado, los incidentes sin \textit{ground truth} verificable, sin métricas, sin trazas, sin historial de despliegues suficiente o correspondientes a fallas puramente externas que no puedan asociarse a un servicio candidato. No será requisito que el incidente haya sido causado por un despliegue ni que exista un despliegue reciente; la muestra deberá admitir incidentes con y sin relación temporal con despliegues para evitar sesgo a favor de las variables de despliegue.
 
-El conjunto de servicios candidatos $S_i$ se construirá a partir de servicios vinculados con la ruta de ejecución, el subgrafo de dependencias o los síntomas observados durante la ventana del incidente. Los criterios exactos serán establecidos durante el diseño experimental detallado, sin utilizar la causa raíz conocida, conocimiento posterior del diagnóstico ni etiquetas del \textit{ground truth}. El mismo procedimiento de construcción de candidatos se aplicará a M1, M2 y M3; las variables de despliegue podrán modificar el score de los candidatos dentro de M3, pero no determinar un conjunto candidato más favorable para esa configuración.
+Para cada incidente se considerará el historial de despliegues ocurrido dentro de una ventana temporal previa al inicio del incidente. La ventana se define formalmente en la ecuación \eqref{eq:deployment-window}. El parámetro $\tau$ se seleccionará, antes de la evaluación final, únicamente sobre el conjunto de entrenamiento o validación a partir del conjunto preespecificado $\{15,30,60,120\}$ minutos. Una vez seleccionado, el valor de $\tau$ se mantendrá fijo para el conjunto de prueba o fold evaluado. Esta regla evita ajuste post hoc y fuga de información.
 
-En este contexto, una solicitud de usuario puede atravesar varios servicios y dependencias. Si un servicio introduce una versión defectuosa, una configuración incorrecta o una regresión de rendimiento, el síntoma visible puede aparecer en servicios consumidores o en componentes aguas arriba. Por ejemplo, un incremento de latencia en un servicio de pagos puede manifestarse como aumento de tiempo de respuesta en el servicio de pedidos y, posteriormente, como degradación en el \textit{frontend}. En ese escenario, seleccionar como causa raíz el primer servicio que dispara una alerta puede conducir a diagnósticos equivocados.
+El conjunto de servicios candidatos $S_i$ se construirá mediante una regla determinista independiente del \textit{ground truth}: se incluirán los servicios presentes en trazas de la ruta afectada durante la ventana del incidente y los servicios directamente conectados por la topología o dependencias observadas de esa ruta. La variable \texttt{true\_root\_cause} no se utilizará para construir $S_i$. Después de construir $S_i$, se verificará que la causa raíz validada pertenezca al conjunto candidato solamente como control de elegibilidad; si no pertenece, el incidente no será evaluable bajo esta formulación.
 
-La dificultad específica radica en que una anomalía originada en un servicio puede propagarse a otros servicios. Por ello, varios componentes pueden exhibir simultáneamente cambios en latencia, errores o comportamiento. Como consecuencia, las señales telemétricas pueden identificar servicios anómalos sin distinguir necesariamente entre el servicio causante y un servicio que únicamente manifiesta un síntoma propagado. Las métricas permiten detectar cambios cuantitativos, pero no siempre separan origen y propagación. Las trazas distribuidas agregan información sobre dependencias, rutas de ejecución, latencias de \textit{spans} y errores observados en la ruta; sin embargo, no representan necesariamente de forma explícita qué servicio fue modificado recientemente.
+La regla operativa será la siguiente. Primero, se identificarán las trazas correspondientes a la operación afectada durante la ventana del incidente. Segundo, se incluirán todos los servicios participantes en esas trazas. Tercero, se incluirán únicamente los servicios directamente adyacentes a dichos participantes en el grafo de dependencias observado durante la misma ventana, con profundidad fija $h=1$. Esta regla se resume como:
 
-Los eventos de despliegue pueden proporcionar información complementaria, como el servicio desplegado, el instante del despliegue, el tiempo transcurrido entre el último despliegue del servicio candidato y el incidente, la versión o identificador del cambio y la existencia de un despliegue reciente. Esta información por sí sola no demuestra causalidad. El problema concreto consiste en determinar si incorporar variables derivadas de eventos de despliegue a un modelo multivariante de regresión logística condicional basado en métricas y trazas mejora la posición de la causa raíz verdadera dentro del ranking de servicios candidatos.
+\begin{equation}
+\label{eq:candidate-rule}
+S_i =
+V(\mathcal{T}^{afect}_i)
+\cup
+Adj_{\mathcal{G}_i}^{(1)}
+\left(V(\mathcal{T}^{afect}_i)\right),
+\end{equation}
+
+donde $\mathcal{T}^{afect}_i$ es el conjunto de trazas de la operación afectada, $V(\mathcal{T}^{afect}_i)$ son los servicios participantes en esas trazas, $\mathcal{G}_i$ es el grafo de dependencias observado durante la ventana del incidente y $Adj_{\mathcal{G}_i}^{(1)}(\cdot)$ devuelve los servicios directamente adyacentes. La ecuación \eqref{eq:candidate-rule} define la regla de inclusión antes de verificar elegibilidad; no se expandirá el grafo a mayor profundidad ni se modificará $h$ observando el \textit{ground truth} del conjunto de prueba.
+
+La dificultad específica radica en que una anomalía originada en un servicio puede propagarse a otros servicios. Por ello, varios componentes pueden exhibir simultáneamente cambios en latencia, errores o comportamiento. Las métricas permiten detectar cambios cuantitativos, pero no siempre separan origen y propagación. Las trazas distribuidas agregan información sobre dependencias, rutas de ejecución, latencias de \textit{spans} y errores observados en la ruta; sin embargo, no representan necesariamente de forma explícita qué servicio fue modificado recientemente.
+
+Los eventos de despliegue pueden proporcionar información complementaria, como el servicio desplegado, el instante del despliegue, el tiempo transcurrido entre el último despliegue del servicio candidato y el incidente, la versión o identificador del cambio y la existencia de un despliegue reciente para ese servicio específico. Esta información por sí sola no demuestra causalidad. El problema concreto consiste en determinar si incorporar variables derivadas de eventos de despliegue mejora la posición de la causa raíz verdadera dentro del ranking cuando LambdaMART ya utiliza métricas y trazas distribuidas.
 
 \subsection{Planteamiento del problema}
 
-En arquitecturas de microservicios, las anomalías producidas por una falla o cambio en un servicio pueden propagarse mediante las dependencias entre componentes, produciendo alteraciones simultáneas en múltiples servicios. Esta propagación dificulta distinguir, únicamente a partir de métricas y trazas distribuidas, entre el servicio que originó el incidente y aquellos que presentan síntomas derivados. Aunque los eventos de despliegue proporcionan información temporal y contextual sobre los servicios modificados, no está determinado en qué medida esta información aporta capacidad discriminativa adicional para localizar la causa raíz.
+En arquitecturas de microservicios, las anomalías producidas por una falla o cambio en un servicio pueden propagarse mediante las dependencias entre componentes, produciendo alteraciones simultáneas en múltiples servicios. Esta propagación dificulta distinguir, únicamente a partir de métricas y trazas distribuidas, entre el servicio que originó el incidente y aquellos que presentan síntomas derivados. Aunque los eventos de despliegue proporcionan información temporal y contextual sobre servicios modificados, no está determinado en qué medida esta información aporta capacidad discriminativa adicional para localizar la causa raíz.
 
-Por ello, se propone formular la localización de causa raíz como un problema de elección entre servicios candidatos mediante regresión logística condicional. Para cada incidente, el modelo estimará la probabilidad relativa de que cada servicio candidato corresponda a la causa raíz a partir de características derivadas de métricas y trazas distribuidas, incorporando posteriormente variables de eventos de despliegue. El efecto incremental de estas variables será evaluado comparando configuraciones del mismo modelo con y sin información de despliegue, usando el mismo conjunto de candidatos por incidente y el mismo \textit{ground truth} de evaluación. La mejora se analizará empíricamente, sin asumir que la incorporación de eventos de despliegue siempre produce mejores resultados ni tratarla como evidencia causal formal.
+Por ello, se propone formular la localización de causa raíz como un problema de ranking de servicios candidatos sobre incidentes históricos reales anonimizados. Para cada incidente, LambdaMART aprenderá una función de scoring que ordene los candidatos a partir de características derivadas de métricas y trazas distribuidas, incorporando posteriormente variables de eventos de despliegue. El efecto incremental de estas variables será evaluado comparando configuraciones con y sin información de despliegue sobre los mismos incidentes, candidatos, ventanas temporales, preprocesamiento, particiones y \textit{ground truth}. La mejora se analizará empíricamente, sin asumir que los eventos de despliegue siempre mejoran el ranking ni tratarlos como evidencia de causalidad formal.
+
+\subsection{Formulación matemática del problema}
+
+Para $N$ incidentes evaluables provenientes principalmente del sistema real de reservas estudiado, el conjunto de datos de investigación se representa como:
+
+\begin{equation}
+\label{eq:problem-dataset}
+\mathcal{D}=
+\left\{
+\left(S_i,\{(X_{is},Y_{is})\}_{s \in S_i}\right)
+\right\}_{i=1}^{N},
+\end{equation}
+
+donde $S_i$ es el conjunto de servicios candidatos del incidente $i$, $X_{is}$ es el vector de características del servicio $s$ para ese incidente y $Y_{is}$ es la etiqueta validada de causa raíz. El modelo aprende una función de scoring:
+
+\begin{equation}
+\label{eq:problem-scoring}
+F:X_{is}\mapsto z_{is},
+\end{equation}
+
+que genera un score $z_{is}$ para cada servicio candidato. El ranking operacional producido para el incidente $i$ se define como:
+
+\begin{equation}
+\label{eq:problem-ranking}
+R_i=\operatorname{argsort}_{s \in S_i}\left(F(X_{is})\right),
+\end{equation}
+
+en orden descendente. El objetivo operacional es aprender una función $F$ que ubique la causa raíz validada en las primeras posiciones del ranking. Como criterio de investigación y evaluación, se busca maximizar la calidad promedio del ranking medida por NDCG@3:
+
+\begin{equation}
+\label{eq:problem-objective}
+F^{*}=
+\operatorname*{arg\,max}_{F}
+\frac{1}{N}\sum_{i=1}^{N}NDCG_i@3(F).
+\end{equation}
+
+La ecuación \eqref{eq:problem-objective} formaliza el objetivo de evaluación de la tesis. No implica que la implementación concreta de LambdaMART optimice literalmente ese promedio empírico de NDCG@3 en forma directa; LambdaMART utiliza una aproximación basada en gradientes Lambda para favorecer cambios de orden asociados a mejoras de métricas de ranking. Por tanto, se distingue entre el objetivo de investigación evaluado con NDCG@3 y la función interna de entrenamiento del algoritmo.
+
+\subsection{Variables de entrada y salida del problema}
+
+Las variables de entrada para cada combinación incidente-servicio son $X_{is}$, diferenciadas en $X^{(metricas)}_{is}$, $X^{(trazas)}_{is}$ y $X^{(despliegue)}_{is}$. La configuración base utiliza $X^{(base)}_{is}$, definida en \eqref{eq:feature-base}; la configuración con despliegues utiliza $X^{(deploy)}_{is}$, definida en \eqref{eq:feature-deploy}.
+
+La variable respuesta para entrenamiento es $Y_{is}$: toma valor 1 si el servicio candidato es la causa raíz principal validada y 0 en caso contrario. La salida intermedia del modelo es un score: $z^{LM}_{is}$ para LambdaMART y $\hat{p}^{RF}_{is}$ para Random Forest. La salida operacional del sistema es $R_i$, el ranking ordenado de servicios candidatos. $Y_{is}$ no es lo mismo que $R_i$: $Y_{is}$ es el target o referencia validada usada para entrenamiento y evaluación, mientras que $R_i$ es el producto generado por el modelo. El resultado principal de evaluación será NDCG@3; MRR, Top-1 Accuracy y Top-3 Accuracy se usarán como indicadores secundarios.
+
+En síntesis, el problema queda definido por el dataset de \eqref{eq:problem-dataset}, la función de scoring de \eqref{eq:problem-scoring}, el ranking operacional de \eqref{eq:problem-ranking} y el criterio de evaluación de \eqref{eq:problem-objective}.
 
 \subsection{Pregunta de investigación}
 
-¿En qué medida la incorporación de variables derivadas de eventos de despliegue en un modelo de regresión logística condicional basado en métricas y trazas distribuidas mejora la precisión del ranking de causa raíz en arquitecturas de microservicios?
+¿En qué medida la incorporación de variables derivadas de eventos de despliegue en un modelo \textit{Learning-to-Rank} basado en LambdaMART, que utiliza métricas y trazas distribuidas, mejora la precisión de localización de causa raíz en incidentes de un sistema de reservas basado en microservicios?
 
 \section{Objetivo de la Investigación}
 
 \subsection{Objetivo General}
 
-Evaluar el impacto de la incorporación de variables derivadas de eventos de despliegue en la precisión de un modelo de regresión logística condicional para el ranking de causa raíz, basado en métricas y trazas distribuidas de arquitecturas de microservicios.
+Evaluar el impacto de incorporar variables derivadas de eventos de despliegue sobre la precisión del ranking de causa raíz producido mediante LambdaMART, utilizando métricas y trazas distribuidas de incidentes reales anonimizados de un sistema de reservas basado en microservicios, y contrastar su desempeño con Random Forest como modelo de comparación.
 
 \subsection{Objetivos Específicos}
 
 \begin{enumerate}
-    \item Caracterizar las variables derivadas de métricas, trazas distribuidas y eventos de despliegue relevantes para la localización de causa raíz.
-    \item Diseñar un entorno de evaluación reproducible de microservicios sobre Kubernetes, instrumentado con OpenTelemetry y con registro explícito de eventos de despliegue.
-    \item Construir un conjunto de datos multivariante a nivel incidente-servicio, integrando las señales disponibles con el \textit{ground truth} de causa raíz a partir de datos reales anonimizados y, cuando sea necesario, escenarios controlados.
-    \item Implementar o ajustar un modelo de regresión logística condicional que estime, dentro de cada incidente, la probabilidad relativa de que cada servicio candidato corresponda a la causa raíz.
-    \item Evaluar el modelo bajo tres configuraciones: métricas; métricas más trazas distribuidas; y métricas más trazas distribuidas más variables derivadas de eventos de despliegue.
-    \item Evaluar los rankings obtenidos mediante Top-1 Accuracy, Top-k Accuracy y Mean Reciprocal Rank (MRR).
-    \item Determinar mediante análisis estadístico pareado si las variables derivadas de eventos de despliegue producen una mejora significativa respecto al modelo basado en métricas y trazas distribuidas.
+    \item Identificar incidentes reales elegibles del sistema de reservas estudiado, considerando disponibilidad de telemetría, despliegues, marcas temporales y evidencia de causa raíz.
+    \item Integrar y anonimizar métricas, trazas distribuidas, eventos de despliegue y evidencia documental u operacional de incidentes.
+    \item Definir y construir un conjunto de datos a nivel \textit{(incidente, servicio candidato)} con una causa raíz principal validada por incidente.
+    \item Validar el \textit{ground truth} mediante evidencia documental u operacional disponible.
+    \item Implementar LambdaMART como modelo principal para producir rankings de servicios candidatos.
+    \item Implementar Random Forest como modelo comparativo no lineal usando las mismas variables disponibles para LambdaMART.
+    \item Evaluar ambos modelos bajo configuraciones sin y con variables derivadas de eventos de despliegue.
+    \item Validar los resultados utilizando NDCG@3 como indicador principal de desempeño del ranking.
+    \item Complementar la evaluación mediante MRR, Top-1 Accuracy y Top-3 Accuracy.
+    \item Determinar estadísticamente si las variables derivadas de eventos de despliegue aportan una mejora significativa en la configuración LambdaMART.
+    \item Comparar secundariamente LambdaMART contra Random Forest bajo condiciones de evaluación equivalentes.
 \end{enumerate}
 
 \section{Justificación}
 
 La justificación técnica de esta investigación se fundamenta en la necesidad de reducir la ambigüedad diagnóstica en sistemas distribuidos. Cuando varias señales se alteran simultáneamente, los equipos de operación requieren mecanismos que prioricen candidatos de causa raíz con base en evidencia temporal, topológica y de comportamiento. Incorporar eventos de despliegue puede ser útil porque los cambios de software son eventos discretos, registrables y directamente vinculados con servicios específicos.
 
-Desde la perspectiva de Ciencia de Datos, el problema es pertinente porque requiere integración de datos heterogéneos, diseño experimental, construcción de variables, ajuste de un modelo estadístico, métricas de ranking y pruebas estadísticas. La investigación no se limita a construir una herramienta, sino que busca medir el efecto de una señal adicional bajo condiciones controladas.
+Desde la perspectiva de Ciencia de Datos, el problema es pertinente porque requiere integración de datos heterogéneos, diseño de evaluación retrospectiva, construcción de variables, modelos de ranking, modelos comparativos, validación cruzada agrupada, métricas ordinales y pruebas estadísticas pareadas. La investigación no se limita a construir una herramienta, sino que busca medir el efecto incremental de una señal adicional bajo condiciones observadas en un sistema real.
 
-La relevancia académica se encuentra en aportar evidencia empírica sobre el valor incremental de los eventos de despliegue en RCA. La relevancia práctica se vincula con la posibilidad de mejorar la priorización de hipótesis durante incidentes, sin presentar el resultado como sustituto de plataformas comerciales ni como una demostración universal de superioridad frente a soluciones existentes.
+La relevancia académica se encuentra en aportar evidencia empírica sobre el valor incremental de los eventos de despliegue en RCA. La relevancia práctica se vincula con la posibilidad de reducir el conjunto de servicios que un operador debe inspeccionar inicialmente durante un incidente. El uso de datos reales anonimizados permite estudiar condiciones operativas, propagación de síntomas y despliegues históricos observados, lo que aumenta la pertinencia aplicada del estudio frente a un entorno exclusivamente sintético. Al mismo tiempo, se reconocen limitaciones como disponibilidad de incidentes documentados, heterogeneidad, calidad variable del \textit{ground truth}, datos faltantes, sesgo de selección y restricciones de confidencialidad. El estudio podrá observar mejora, ausencia de mejora o degradación; por tanto, no se plantea como demostración previa de superioridad de LambdaMART ni como reemplazo de plataformas comerciales de observabilidad.
 
 \section{Aporte Teórico y Práctico}
 
-El aporte teórico previsto consiste en formalizar un diseño comparativo para evaluar el efecto de variables derivadas de eventos de despliegue sobre la precisión de RCA basada en telemetría. Este diseño permitirá distinguir entre el desempeño de configuraciones del mismo modelo que usan únicamente métricas, que incorporan trazas, y que añaden información de despliegue.
+El aporte teórico previsto consiste en formalizar una representación incidente-servicio multimodal para RCA en microservicios, integrando métricas, trazas distribuidas y contexto de despliegues. El aporte no consiste en crear LambdaMART ni Random Forest, sino en diseñar una evaluación cuantitativa del valor incremental de eventos de despliegue sobre un ranking de causa raíz con \textit{ground truth} verificable.
 
-El aporte práctico consistirá en una propuesta reproducible de instrumentación, preparación de datos reales anonimizados, generación complementaria de incidentes controlados, registro de \textit{ground truth} y evaluación de rankings de causa raíz. El resultado esperado del trabajo de tesis será un conjunto de procedimientos, datos experimentales y análisis estadísticos que permitan decidir si los eventos de despliegue aportan información significativa en los escenarios evaluados.
+El aporte práctico consistirá en una propuesta reproducible de acceso autorizado, anonimización, preparación de datos históricos, selección de incidentes, construcción de candidatos, validación de \textit{ground truth}, evaluación mediante NDCG@3 y análisis estadístico pareado. La comparación controlada entre un modelo \textit{Learning-to-Rank} y un modelo de clasificación no lineal permitirá analizar si el posible aporte de los despliegues se mantiene bajo otro algoritmo sin convertir la comparación de modelos en el problema científico principal.
 
 \section{Establecimiento del Título}
 
@@ -198,122 +281,166 @@ El título delimita cuatro elementos principales: el objeto de evaluación, que 
 
 \section{Alcance de la Investigación}
 
-El alcance principal se limita a la evaluación de RCA en microservicios utilizando métricas, trazas distribuidas y variables derivadas de eventos de despliegue. La formulación inicial corresponde a incidentes con una causa raíz principal identificable a nivel de servicio y un conjunto de servicios candidatos construido mediante reglas comunes para todas las configuraciones del modelo. Como fuente fuerte de evaluación se considerarán datos reales anonimizados de un sistema de reservas, siempre que cuenten con respaldo documental de incidentes, permitan identificar una causa raíz principal verificable y permitan construir un conjunto de servicios candidatos por incidente. No se pretende desarrollar una plataforma comercial de observabilidad, ni automatizar remediación, ni cubrir de forma exhaustiva logs, cambios de infraestructura como Terraform o Helm, eventos generales de Kubernetes, \textit{feature flags}, modelos de lenguaje, sistemas multiagente ni RCA multicausal como formulación principal.
+El alcance principal se limita a la evaluación de RCA predictivo o asociativo a nivel de servicio en microservicios instrumentados con métricas, trazas distribuidas e historial de eventos de despliegue. El resultado del estudio será un ranking de servicios candidatos, no un diagnóstico automático de línea de código, commit, pod, host, método, span individual, recurso cloud, usuario ni causa organizacional.
 
-Los logs podrán mencionarse en antecedentes y trabajo futuro, pero no serán una señal principal del diseño experimental. Del mismo modo, el término causalidad se utilizará con cautela: el estudio evaluará asociación predictiva y capacidad de ranking a partir de evidencia temporal, topológica y telemétrica, sin incorporar inferencia causal formal.
+La delimitación conceptual excluye inferencia causal formal, RCA multicausal como formulación principal, remediación automática, uso de modelos de lenguaje, agentes, \textit{feature flags}, infraestructura Terraform o Helm como predictores principales y análisis basado en logs. Los logs podrán mencionarse en antecedentes y trabajo futuro, pero no formarán parte del vector principal de características.
 
-\subsection{Testbeds considerados}
+\subsection{Sistema de estudio y fuente principal de datos}
 
-La selección final del sistema bajo prueba se realizará antes de la ejecución experimental, considerando disponibilidad, calidad de los datos, trazabilidad de incidentes, facilidad de despliegue, soporte de OpenTelemetry, capacidad de inyectar fallos y reproducibilidad. Inicialmente se consideran las siguientes alternativas:
+La fuente principal de datos será un sistema real de reservas perteneciente a una empresa boliviana. La organización propietaria del sistema no será identificada por nombre, ubicación exacta, clientes, volumen de tráfico, nombres de servicios, plataforma tecnológica ni información comercial. El uso de los datos estará sujeto a la autorización correspondiente de la organización propietaria y a las condiciones institucionales y de confidencialidad aplicables.
 
-Como candidato fuerte se considera utilizar datos reales anonimizados de un sistema de reservas de un centro deportivo, siempre que los incidentes cuenten con respaldo técnico, por ejemplo tickets, reportes de incidente, postmortems, registros de despliegue o confirmación documentada de la causa raíz. Este dominio permite representar microservicios con responsabilidades claras, por ejemplo gestión de usuarios, autenticación, disponibilidad de canchas, reservas, pagos, notificaciones y administración. Su ventaja principal es que aporta realismo operativo y fallas observadas en un contexto práctico. Su limitación es que requiere anonimización, control de confidencialidad y criterios estrictos de calidad para que los datos puedan utilizarse en una evaluación académica.
+Los datos principales corresponderán a métricas de operación disponibles, trazas distribuidas disponibles, eventos de despliegue, marcas temporales, evidencia documental de incidentes e información necesaria para establecer \textit{ground truth}. La disponibilidad exacta de cada señal se verificará antes de incorporar un incidente al estudio; no se asumirá una herramienta de observabilidad, plataforma cloud, sistema CI/CD, Kubernetes u OpenTelemetry salvo que exista evidencia documental en la fuente de datos autorizada.
 
-Además de los candidatos principales de la Tabla 1, existen suites de referencia como DeathStarBench, diseñadas para estudiar implicaciones de microservicios en sistemas cloud y edge \citep{gan2019deathstarbench}. No se adopta como primera opción en este perfil porque el foco inicial es reducir el costo de instrumentación y priorizar integración directa con OpenTelemetry.
+La muestra principal no se limitará a incidentes causados por despliegues. Se incluirán incidentes históricos elegibles con despliegue reciente, sin despliegue reciente y con causas raíz documentadas asociadas a otras condiciones del servicio, siempre que cumplan los criterios de calidad definidos en la metodología. Esta decisión evita sesgar la evaluación a favor de las variables de despliegue y permite observar mejora, ausencia de mejora o degradación del ranking.
 
-\begin{table}[H]
-\centering
-\scriptsize
-\renewcommand{\arraystretch}{0.95}
-\caption{Comparación inicial de testbeds candidatos}
-\begin{tabularx}{\textwidth}{|P{3cm}|Y|Y|Y|}
-\hline
-\textbf{Testbed} & \textbf{Ventajas} & \textbf{Limitaciones} & \textbf{Uso preliminar} \\ \hline
-Sistema de reservas de centro deportivo & Datos reales anonimizados, dominio comprensible y posibilidad de vincular incidentes con despliegues respaldados. & Requiere autorización, anonimización, criterios de calidad y validación rigurosa del \textit{ground truth}. & Candidato fuerte por realismo operativo. \\ \hline
-OpenTelemetry Demo / Online Boutique & Integración directa con OpenTelemetry, documentación activa y despliegue en Kubernetes mediante Helm \citep{opentelemetryDemoKubernetes}. & Requiere adaptación para fallos específicos asociados a despliegues. & Respaldo para reproducibilidad y escenarios controlados. \\ \hline
-Train Ticket & Mayor complejidad y uso frecuente en investigación de microservicios. & Despliegue e instrumentación pueden ser más costosos. & Alternativo si se requiere mayor escala. \\ \hline
-Sock Shop & Usado en estudios previos de RCA y anomalías de rendimiento \citep{xin2023causalrca}. & Menor integración nativa con OpenTelemetry. & Alternativo para comparación con literatura. \\ \hline
-\end{tabularx}
-\end{table}
+Los benchmarks académicos de microservicios podrán mencionarse únicamente como antecedentes tecnológicos o referencias de literatura, pero no formarán parte de la fuente principal de datos ni del alcance empírico de este perfil.
 
 \section{Hipótesis}
 
 \subsection{Hipótesis de investigación}
 
-La incorporación de variables derivadas de eventos de despliegue en un modelo de regresión logística condicional basado en métricas y trazas distribuidas mejora significativamente el desempeño del ranking de causa raíz, respecto a la misma configuración del modelo sin variables de despliegue.
+La incorporación de variables derivadas de eventos de despliegue mejora el desempeño del ranking de causa raíz producido mediante LambdaMART respecto a la configuración basada únicamente en métricas y trazas distribuidas.
 
 \subsection{Hipótesis nula}
 
-No existe una mejora estadísticamente significativa en el desempeño del ranking al incorporar variables derivadas de eventos de despliegue respecto al mismo modelo de regresión logística condicional basado únicamente en métricas y trazas distribuidas.
+Sea $\delta_i$ la diferencia pareada por incidente entre NDCG@3 de LM\_DEPLOY y NDCG@3 de LM\_BASE:
+
+\begin{equation}
+\label{eq:delta-ndcg}
+\delta_i=NDCG_i@3(LM\_DEPLOY)-NDCG_i@3(LM\_BASE).
+\end{equation}
+
+La diferencia pareada de \eqref{eq:delta-ndcg} permite formular la hipótesis nula sobre la localización de la distribución de $\delta_i$, de forma compatible con un contraste pareado no paramétrico:
+
+\begin{equation}
+\label{eq:h0}
+H_0: \operatorname{loc}(\delta_i) \leq 0.
+\end{equation}
 
 \subsection{Hipótesis alternativa}
 
-Existe una diferencia estadísticamente significativa entre la configuración basada en métricas y trazas distribuidas y la configuración que incorpora adicionalmente variables derivadas de eventos de despliegue.
+La hipótesis alternativa se formula como:
+
+\begin{equation}
+\label{eq:h1}
+H_1: \operatorname{loc}(\delta_i) > 0.
+\end{equation}
+
+La comparación secundaria entre LambdaMART y Random Forest se reportará sin asumir a priori que uno de los modelos deba ser superior. Las hipótesis de \eqref{eq:h0} y \eqref{eq:h1} usan $\operatorname{loc}(\delta_i)$ como medida de localización de las diferencias pareadas; si se utiliza Wilcoxon de rangos con signo, no se interpretará como contraste exacto de medias.
 
 \section{Definición y Operacionalización de las Variables}
 
-La unidad de análisis será la combinación \textit{(incidente, servicio candidato)}. Para cada incidente $i$ existirá un conjunto de servicios candidatos $S_i$ y, para cada servicio $s \in S_i$, se construirá un vector de características $X_{is} = [X_{\text{metricas}}, X_{\text{trazas}}, X_{\text{despliegue}}]$. La variable respuesta del modelo será $Y_{is}=1$ si el servicio $s$ corresponde a la causa raíz validada del incidente $i$, y $Y_{is}=0$ en caso contrario. Inicialmente se asumirá una única causa raíz principal por incidente, coherente con el esquema de \textit{ground truth} previsto.
+La unidad de análisis será la combinación \textit{(incidente, servicio candidato)}. Para cada incidente $i$ existirá un conjunto de servicios candidatos $S_i$ y, para cada servicio $s \in S_i$, se construirá un vector de características $X_{is}$. La variable respuesta usada para entrenamiento será $Y_{is}=1$ si el servicio $s$ corresponde a la causa raíz principal validada del incidente $i$, y $Y_{is}=0$ en caso contrario. Esta etiqueta no debe confundirse con las métricas finales de evaluación del ranking.
 
-Las variables exactas serán definidas durante el diseño experimental detallado. De manera preliminar, las variables derivadas de métricas podrán incluir desviaciones o cambios en latencia, tasa de errores, uso de CPU o memoria cuando sea pertinente, tasa de solicitudes y medidas estandarizadas de anomalía. Las variables derivadas de trazas podrán considerar participación del servicio en trazas anómalas, latencia de \textit{spans}, errores observados en \textit{spans}, posición o relación topológica y distancia dentro del grafo o ruta de llamadas respecto al síntoma observado. Las variables derivadas de despliegues deberán construirse a nivel incidente-servicio y podrán incluir indicador de despliegue reciente del servicio candidato, tiempo desde su último despliegue hasta el inicio del incidente $\Delta t_{is} = t_{\text{incidente}} - t_{\text{ultimo\_deploy},s}$, cantidad de despliegues del servicio dentro de una ventana temporal y versión o identificador de despliegue cuando pueda representarse de manera metodológicamente válida. La codificación final dependerá de disponibilidad, calidad, multicolinealidad y diseño experimental.
+El factor de comparación principal será la inclusión de variables derivadas de eventos de despliegue. El factor modelo tendrá dos niveles: LambdaMART y Random Forest. Los predictores se agruparán en métricas, trazas distribuidas y despliegues. El indicador principal de validación del desempeño del ranking será NDCG@3; los indicadores secundarios serán MRR, Top-1 Accuracy y Top-3 Accuracy. La Tabla~\ref{tab:operacionalizacion} presenta de manera integrada la operacionalización de las variables y factores considerados en la investigación, incluyendo su definición conceptual y operacional, dimensiones, indicadores, técnicas, instrumentos o fuentes y tipo de dato.
 
 \clearpage
 \begin{landscape}
 \pagestyle{empty}
-\renewcommand{\arraystretch}{0.82}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{1pt}
+\scriptsize
 
-\begin{table}[h!]
-\centering
-\tiny
+\begin{longtable}{|P{2.2cm}|P{2.95cm}|P{3.2cm}|P{2.1cm}|P{2.95cm}|P{3.0cm}|P{3.1cm}|P{1.65cm}|}
 \caption{Matriz de Operacionalización de Variables}
-\vspace{0.1cm}
-\setlength{\tabcolsep}{2pt}
-\begin{tabularx}{\linewidth}{|P{2.7cm}|P{4.2cm}|P{4.5cm}|P{3cm}|P{4.4cm}|P{2.4cm}|}
+\label{tab:operacionalizacion}\\
 \hline
-\textbf{VARIABLE} & \textbf{DEFINICIÓN CONCEPTUAL} & \textbf{DEFINICIÓN OPERACIONAL} & \textbf{DIMENSIONES} & \textbf{INDICADOR} & \textbf{TIPO DE DATO} \\ \hline
+\textbf{VARIABLE} & \textbf{DEFINICIÓN CONCEPTUAL} & \textbf{DEFINICIÓN OPERACIONAL} & \textbf{DIMENSIÓN} & \textbf{INDICADOR} & \textbf{TÉCNICA} & \textbf{INSTRUMENTO / FUENTE} & \textbf{TIPO DE DATO} \\ \hline
+\endfirsthead
 
-\textbf{Factor experimental:} configuración de variables del modelo &
-Grupo de señales usado por la regresión logística condicional para producir el ranking. &
-Configuraciones M1, M2 y M3 evaluadas sobre los mismos incidentes. &
-Información utilizada &
-M1: métricas; M2: métricas + trazas; M3: métricas + trazas + despliegues. &
-Categórico nominal \\ \cline{4-6}
-\textbf{} & & & Comparación principal &
-Diferencia pareada de desempeño entre M3 y M2. &
-Cuantitativo \\ \hline
+\multicolumn{8}{c}{{\tablename\ \thetable{} -- continuación}}\\
+\hline
+\textbf{VARIABLE} & \textbf{DEFINICIÓN CONCEPTUAL} & \textbf{DEFINICIÓN OPERACIONAL} & \textbf{DIMENSIÓN} & \textbf{INDICADOR} & \textbf{TÉCNICA} & \textbf{INSTRUMENTO / FUENTE} & \textbf{TIPO DE DATO} \\ \hline
+\endhead
 
-\textbf{Predictores incidente-servicio} &
-Características de cada servicio candidato dentro de un incidente. &
-Vector $X_{is}$ construido para cada fila \textit{(incidente, servicio candidato)}. &
-Métricas &
-Cambios en latencia, errores, tráfico, recursos y anomalías estandarizadas. &
-Continuo o discreto \\ \cline{4-6}
-\textbf{} & & & Trazas distribuidas &
-Participación en trazas anómalas, latencia y errores de \textit{spans}, posición topológica o distancia en rutas de llamadas. &
-Continuo o categórico \\ \cline{4-6}
-\textbf{} & & & Despliegues &
-Despliegue reciente del servicio candidato, $\Delta t_{is}$, cantidad de despliegues en ventana y versión codificada si corresponde. &
-Binario, temporal o categórico \\ \hline
+\hline
+\multicolumn{8}{r}{{Continúa en la siguiente página}}\\
+\endfoot
 
-\textbf{Variable respuesta del modelo} &
-Condición validada de causa raíz para cada candidato. &
+\hline
+\endlastfoot
+
+\textbf{Factor de comparación: inclusión de variables de despliegue} &
+Uso o exclusión de variables derivadas de eventos de despliegue. &
+Comparación entre configuraciones base y deploy definidas en la Tabla~\ref{tab:configuraciones}. &
+Sin despliegues; con despliegues. &
+Métricas + trazas; métricas + trazas + variables de despliegue. &
+Comparación computacional controlada. &
+Dataset incidente-servicio. &
+Categórico nominal \\ \hline
+
+\textbf{Modelo} &
+Algoritmo utilizado para asignar un score a servicios candidatos. &
+LambdaMART como modelo principal y Random Forest como modelo de comparación. &
+Learning-to-Rank; clasificación no lineal. &
+LM\_BASE, LM\_DEPLOY, RF\_BASE y RF\_DEPLOY. &
+Aprendizaje supervisado orientado a ranking; clasificación supervisada mediante ensamble de árboles. &
+Implementaciones seleccionadas de LambdaMART y Random Forest. &
+Categórico nominal \\ \hline
+
+\textbf{Métricas} &
+Características cuantitativas del comportamiento de cada servicio candidato. &
+Subvector $X^{(metricas)}_{is}$ del vector $X_{is}$. &
+Telemetría cuantitativa. &
+Cambios en latencia, tasa de errores, tráfico, uso de recursos y anomalías estandarizadas. &
+Recolección automatizada de métricas y análisis de telemetría. &
+Registros de métricas y plataforma de observabilidad del sistema de reservas. &
+Continuo o discreto \\ \hline
+
+\textbf{Trazas distribuidas} &
+Recorrido de solicitudes y dependencias observadas entre servicios. &
+Subvector $X^{(trazas)}_{is}$ del vector $X_{is}$. &
+Dependencias y \textit{spans}. &
+Participación del servicio en trazas afectadas o anómalas, latencia de \textit{spans}, errores de \textit{spans}, posición topológica y distancia en rutas de llamadas. &
+Trazado distribuido y análisis de dependencias. &
+Registros de trazas distribuidas del sistema de reservas. &
+Continuo o categórico \\ \hline
+
+\textbf{Eventos de despliegue} &
+Cambios operativos recientes asociados a servicios específicos. &
+Subvector $X^{(despliegue)}_{is}$ construido a nivel incidente-servicio. &
+Contexto temporal. &
+$D_{is}$, $\Delta t_{is}$, $n^{deploy}_{is}$ y versión codificada, si corresponde. &
+Registro y alineación temporal de eventos operativos. &
+Registros históricos de despliegue y plataforma de entrega utilizada por la organización. &
+Binario, temporal o discreto \\ \hline
+
+\textbf{Variable respuesta para entrenamiento} &
+Condición validada de causa raíz para cada servicio candidato. &
 $Y_{is}=1$ si el servicio candidato es la causa raíz principal validada; $Y_{is}=0$ en caso contrario. &
-Etiqueta por candidato &
-Comparación con \textit{true\_root\_cause} del \textit{ground truth}. &
+Etiqueta por candidato. &
+Comparación con \texttt{true\_root\_cause} del \textit{ground truth}. &
+Validación documental u operacional de causa raíz. &
+Tickets, reportes de incidentes, postmortems, evidencia operativa o documentación técnica disponible. &
 Binario \\ \hline
 
-\textbf{Variable dependiente de evaluación} &
-Capacidad de la configuración para ubicar la causa raíz verdadera en el ranking. &
-Ranking de cada configuración contra el \textit{ground truth}. &
-Exactitud en primera posición &
-Top-1 Accuracy. &
-Cuantitativo continuo \\ \cline{4-6}
-\textbf{} & & & Exactitud en primeras posiciones &
-Top-k Accuracy, con $k$ definido antes de la experimentación. &
-Cuantitativo continuo \\ \cline{4-6}
-\textbf{} & & & Calidad del ranking &
-Mean Reciprocal Rank (MRR). &
+\textbf{Indicador principal de evaluación} &
+Capacidad del ranking para ubicar la causa raíz verdadera en posiciones prioritarias. &
+Comparación del ranking $R_i$ contra el \textit{ground truth}. &
+Desempeño principal. &
+NDCG@3. &
+Evaluación computacional del ranking. &
+Scripts reproducibles de evaluación. &
+Cuantitativo continuo \\ \hline
+
+\textbf{Indicadores secundarios} &
+Medidas complementarias de la calidad del ranking. &
+Comparación de $R_i$ contra el \textit{ground truth}. &
+Desempeño complementario. &
+MRR, Top-1 Accuracy y Top-3 Accuracy. &
+Evaluación computacional del ranking. &
+Scripts reproducibles de evaluación. &
 Cuantitativo continuo \\ \hline
 
 \textbf{Variables de control} &
-Condiciones que pueden afectar el desempeño al margen de la configuración. &
-Se fijan, estratifican o registran durante cada repetición. &
-Escenario del incidente &
-Tipo de falla, servicio modificado, servicio afectado y versión. &
-Categórico nominal \\ \cline{4-6}
-\textbf{Control} & & & Condiciones operativas &
-Carga, ventana de observación y configuración del clúster. &
-Cuantitativo o categórico \\ \hline
-\end{tabularx}
-\end{table}
+Condiciones observacionales que pueden afectar el desempeño independientemente de la configuración. &
+Se registran, agrupan, estratifican o mantienen constantes durante la evaluación retrospectiva. &
+Condiciones del incidente y del sistema. &
+Tipo de incidente, servicio afectado, cantidad de candidatos, carga observada, ventana temporal, configuración disponible del entorno y recurrencia o agrupación del incidente. &
+Control analítico, agrupación y estratificación. &
+Registros históricos del sistema de reservas y metadatos anonimizados del incidente. &
+Categórico o cuantitativo \\
+\end{longtable}
 
 \end{landscape}
 \clearpage
@@ -323,59 +450,207 @@ Cuantitativo o categórico \\ \hline
 
 \subsection{Enfoque Metodológico}
 
-La investigación tendrá un enfoque cuantitativo, aplicado y comparativo. Será cuantitativo porque comparará métricas de desempeño de rankings de causa raíz; aplicado porque se desarrollará sobre un entorno de microservicios instrumentado o sobre datos reales de operación; y comparativo porque evaluará el desempeño de tres configuraciones de variables del mismo modelo sobre los mismos incidentes. Cuando los datos reales no cubran todos los escenarios requeridos, se complementará con incidentes controlados para conservar trazabilidad y reproducibilidad.
+La investigación tendrá un enfoque cuantitativo, aplicado, retrospectivo y comparativo. Será cuantitativo porque comparará métricas de desempeño de rankings de causa raíz; aplicado porque se desarrollará sobre datos de un sistema real de reservas; retrospectivo porque analizará incidentes históricos ya ocurridos; y comparativo porque evaluará configuraciones equivalentes de LambdaMART y Random Forest sobre los mismos incidentes. También tiene carácter observacional, ya que no manipulará deliberadamente el sistema real ni introducirá fallas en producción. El problema científico principal no será decidir qué algoritmo gana, sino determinar si las variables derivadas de eventos de despliegue aportan información incremental cuando ya existen métricas y trazas distribuidas.
 
-\subsection{Modelo de regresión logística condicional}
+\subsection{Notación y simbología matemática}
 
-El modelo principal será una regresión logística condicional, también conocida como \textit{conditional logit}, apropiada cuando cada observación de decisión posee un conjunto propio de alternativas comparables \citep{mcfadden1974conditional,train2009discrete}. En esta investigación, cada incidente constituye un estrato o conjunto de elección, y las alternativas son los servicios candidatos a causa raíz. El objetivo del modelo no es pronosticar la existencia de un incidente, sino priorizar cuál de los servicios candidatos es la causa raíz dada la ocurrencia de un incidente.
+Antes de introducir los modelos, la Tabla~\ref{tab:simbologia} resume la simbología usada en la formalización.
 
-Sea $i$ un incidente, $S_i$ el conjunto de servicios candidatos del incidente $i$, $s$ un servicio candidato, $X_{is}$ el vector de características observado para la combinación \textit{(incidente, servicio candidato)} y $\beta$ el vector de parámetros. Para cada candidato se define el score lineal:
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\caption{Notación y simbología matemática}
+\label{tab:simbologia}
+\begin{tabularx}{\textwidth}{|P{3cm}|Y|}
+\hline
+\textbf{Símbolo} & \textbf{Descripción} \\ \hline
+$\mathcal{D}$ & Dataset completo formado por incidentes, candidatos, características y etiquetas. \\ \hline
+$N$ & Número de incidentes evaluables. \\ \hline
+$i$ & Índice del incidente. \\ \hline
+$S_i$ & Conjunto de servicios candidatos del incidente $i$. \\ \hline
+$s$ & Servicio candidato. \\ \hline
+$|S_i|$ & Número de candidatos del incidente $i$. \\ \hline
+$h$ & Profundidad máxima de expansión del grafo de dependencias para construir $S_i$. \\ \hline
+$\mathcal{T}^{afect}_i$ & Conjunto de trazas de la operación afectada durante el incidente $i$. \\ \hline
+$V(\mathcal{T}^{afect}_i)$ & Servicios participantes en las trazas afectadas del incidente $i$. \\ \hline
+$\mathcal{G}_i$ & Grafo de dependencias observado durante la ventana del incidente $i$. \\ \hline
+$Adj_{\mathcal{G}_i}^{(1)}(\cdot)$ & Servicios directamente adyacentes en $\mathcal{G}_i$ a un conjunto dado de servicios. \\ \hline
+$X_{is}$ & Vector de características del servicio $s$ para el incidente $i$. \\ \hline
+$X^{(metricas)}_{is}$ & Variables derivadas de métricas. \\ \hline
+$X^{(trazas)}_{is}$ & Variables derivadas de trazas distribuidas. \\ \hline
+$X^{(despliegue)}_{is}$ & Variables derivadas de eventos de despliegue. \\ \hline
+$Y_{is}$ & Etiqueta de causa raíz. \\ \hline
+$t_i$ & Instante de inicio del incidente. \\ \hline
+$t^{deploy}_{s}$ & Instante del último despliegue del servicio $s$. \\ \hline
+$\Delta t_{is}$ & Tiempo transcurrido entre el despliegue y el incidente. \\ \hline
+$\tau$ & Amplitud de la ventana de despliegue. \\ \hline
+$F$ & Función aprendida por LambdaMART. \\ \hline
+$F^{*}$ & Función óptima según el criterio de investigación y evaluación. \\ \hline
+$z_{is}$ & Score general asignado al servicio candidato $s$ del incidente $i$. \\ \hline
+$z^{LM}_{is}$ & Score de LambdaMART. \\ \hline
+$\hat{p}^{RF}_{is}$ & Probabilidad estimada por Random Forest. \\ \hline
+$R_i$ & Ranking de candidatos. \\ \hline
+$r_i$ & Posición ocupada por la causa raíz verdadera. \\ \hline
+$k$ & Profundidad del ranking utilizada para evaluación. \\ \hline
+$rel_{ir}$ & Relevancia del candidato ubicado en la posición $r$ del ranking del incidente $i$. \\ \hline
+$IDCG_i@k$ & DCG ideal del incidente $i$ hasta la profundidad $k$. \\ \hline
+$I(\cdot)$ & Función indicadora que toma valor 1 si la condición se cumple y 0 en caso contrario. \\ \hline
+$\mathcal{D}_s$ & Conjunto de despliegues registrados para el servicio $s$. \\ \hline
+$\delta_i$ & Diferencia pareada de NDCG@3 entre LM\_DEPLOY y LM\_BASE para el incidente $i$. \\ \hline
+$\operatorname{loc}(\delta_i)$ & Parámetro o medida de localización de la distribución de las diferencias pareadas $\delta_i$. \\ \hline
+$B$ & Cantidad de árboles de Random Forest. \\ \hline
+$M$ & Cantidad de árboles o iteraciones de boosting de LambdaMART. \\ \hline
+$\eta$ & Tasa de aprendizaje de LambdaMART. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Formulación del conjunto de datos}
+
+Para cada incidente $i$ existe un conjunto de servicios candidatos:
 
 \begin{equation}
-\eta_{is} = \beta' X_{is}.
+\label{eq:candidate-set}
+S_i = \{s_1, s_2, \ldots, s_{|S_i|}\}.
 \end{equation}
 
-La probabilidad condicional de que el servicio $s$ sea la causa raíz del incidente $i$ se expresa como:
+Cada combinación incidente-servicio tendrá una etiqueta binaria:
 
 \begin{equation}
-P(Y_{is}=1 \mid i) =
-\frac{\exp(\eta_{is})}{\sum_{j \in S_i}\exp(\eta_{ij})}.
+\label{eq:label}
+Y_{is} =
+\begin{cases}
+1, & \text{si } s \text{ es la causa raíz principal validada del incidente } i,\\
+0, & \text{en caso contrario.}
+\end{cases}
 \end{equation}
 
-Esta formulación compara los servicios dentro del mismo incidente. El modelo produce un score o probabilidad relativa para cada servicio candidato; posteriormente, los servicios de $S_i$ se ordenan de mayor a menor probabilidad estimada y ese orden constituye el ranking de causa raíz. La regresión logística condicional permite incorporar múltiples predictores derivados de métricas, trazas distribuidas y despliegues, y sus coeficientes permiten estudiar dirección y magnitud de asociaciones. Sin embargo, el modelo no se interpreta como técnica de inferencia causal.
-
-Una consideración metodológica relevante es que las variables que no varían entre candidatos dentro del mismo incidente no aportan directamente capacidad discriminativa dentro de ese estrato. Por ello, las variables de despliegue deberán construirse principalmente a nivel incidente-servicio, por ejemplo, si el servicio candidato fue desplegado recientemente, y no únicamente como un indicador global de que hubo un despliegue antes del incidente si ese valor es idéntico para todos los candidatos.
-
-\subsection{Diseño experimental}
-
-El diseño mantendrá constante el método $f$, definido como regresión logística condicional, y variará los grupos de variables de entrada. Conceptualmente, se evaluarán las siguientes configuraciones del modelo:
+Los vectores base y con despliegues se definen como:
 
 \begin{equation}
+\label{eq:feature-base}
+X^{(base)}_{is} =
+\left[X^{(metricas)}_{is}, X^{(trazas)}_{is}\right],
+\end{equation}
+
+\begin{equation}
+\label{eq:feature-deploy}
+X^{(deploy)}_{is} =
+\left[X^{(metricas)}_{is}, X^{(trazas)}_{is}, X^{(despliegue)}_{is}\right].
+\end{equation}
+
+Las variables de despliegue se construirán a nivel incidente-servicio, no como indicadores globales idénticos para todos los candidatos. La ventana de despliegue será:
+
+\begin{equation}
+\label{eq:deployment-window}
+W_i = [t_i-\tau, t_i].
+\end{equation}
+
+Tres variables principales de despliegue serán:
+
+\begin{equation}
+\label{eq:deploy-indicator}
+D_{is} =
+\begin{cases}
+1, & \text{si el servicio } s \text{ tuvo un despliegue dentro de } W_i,\\
+0, & \text{en caso contrario,}
+\end{cases}
+\end{equation}
+
+\begin{equation}
+\label{eq:delta-t}
+\Delta t_{is}=t_i-t^{deploy}_{s}\quad \text{si }D_{is}=1,
+\end{equation}
+
+\begin{equation}
+\label{eq:deploy-count}
+n^{deploy}_{is} =
+\sum_{d \in \mathcal{D}_s} I(d \in W_i),
+\end{equation}
+
+donde $\mathcal{D}_s$ representa el conjunto de despliegues registrados para el servicio $s$ e $I(\cdot)$ es la función indicadora. Las ecuaciones \eqref{eq:deploy-indicator}, \eqref{eq:delta-t} y \eqref{eq:deploy-count} permiten discriminar entre servicios candidatos dentro del mismo incidente. Si $D_{is}=0$, $\Delta t_{is}$ no se considerará una duración observada; se representará mediante el indicador de ausencia y una codificación de valor faltante definida dentro del pipeline de entrenamiento, sin asignar un número arbitrario que introduzca una relación ordinal falsa.
+
+\subsection{Modelo principal: LambdaMART}
+
+La localización de causa raíz se formulará como \textit{Learning-to-Rank}. Para cada incidente $i$, LambdaMART aprende una función de scoring sobre los candidatos definidos en \eqref{eq:candidate-set}. Para cada servicio candidato se obtiene:
+
+\begin{equation}
+\label{eq:lambdamart-score}
+z^{LM}_{is}=F(X_{is}).
+\end{equation}
+
+El ranking del incidente se obtiene ordenando los servicios candidatos en forma descendente por su score:
+
+\begin{equation}
+\label{eq:lambdamart-ranking}
+R^{LM}_i = \operatorname{argsort}_{s \in S_i}\left(z^{LM}_{is}\right).
+\end{equation}
+
+La función $F$ se representa como un ensamble de árboles de decisión:
+
+\begin{equation}
+\label{eq:lambdamart-ensemble}
+F(X)=\sum_{m=1}^{M}\eta f_m(X),
+\end{equation}
+
+donde $M$ es el número de árboles o iteraciones de boosting, $\eta$ es la tasa de aprendizaje y $f_m$ es el árbol de decisión incorporado en la iteración $m$. LambdaMART utiliza información de ranking y gradientes Lambda para favorecer cambios de orden que mejoren una métrica de ranking, normalmente NDCG \citep{burges2010lambdamart}. Esta característica lo convierte en el modelo principal del estudio, porque el producto esperado de RCA es una lista priorizada de servicios candidatos.
+
+\subsection{Modelo de comparación: Random Forest}
+
+Random Forest se utilizará como modelo de comparación no lineal basado en ensambles de árboles \citep{breiman2001random}. En esta tesis no se presentará como algoritmo \textit{Learning-to-Rank} nativo. Para cada observación incidente-servicio estimará una probabilidad o score de pertenecer a la clase causa raíz:
+
+\begin{equation}
+\label{eq:rf-prob}
+\hat{p}^{RF}_{is}=P(Y_{is}=1 \mid X_{is}).
+\end{equation}
+
+Conceptualmente, la probabilidad final se expresa como el promedio de las probabilidades estimadas por $B$ árboles:
+
+\begin{equation}
+\label{eq:rf-ensemble}
+\hat{p}^{RF}_{is} =
+\frac{1}{B}\sum_{b=1}^{B}\hat{p}_b(Y_{is}=1 \mid X_{is}).
+\end{equation}
+
+El ranking se construirá ordenando los candidatos por la probabilidad estimada:
+
+\begin{equation}
+\label{eq:rf-ranking}
+R^{RF}_i = \operatorname{argsort}_{s \in S_i}\left(\hat{p}^{RF}_{is}\right).
+\end{equation}
+
+La diferencia metodológica relevante es que Random Forest optimiza una tarea de clasificación binaria a nivel incidente-servicio, mientras que LambdaMART utiliza información de ranking durante el aprendizaje. Por ello, Random Forest funciona como contraste controlado y no como sustituto conceptual directo de LambdaMART.
+
+\subsection{Diseño de evaluación empírica}
+
+El diseño principal evaluará cuatro configuraciones computacionales sobre las mismas observaciones, incidentes históricos, candidatos, ventanas temporales, reglas de preprocesamiento, particiones y \textit{ground truth}:
+
+\begin{equation}
+\label{eq:model-configurations}
 \begin{aligned}
-M1 &= f(X_{\text{metricas}}), \\
-M2 &= f(X_{\text{metricas}}, X_{\text{trazas}}), \\
-M3 &= f(X_{\text{metricas}}, X_{\text{trazas}}, X_{\text{despliegue}}).
+LM\_BASE &= f_{LM}\left(X^{(base)}_{is}\right),\\
+LM\_DEPLOY &= f_{LM}\left(X^{(deploy)}_{is}\right),\\
+RF\_BASE &= f_{RF}\left(X^{(base)}_{is}\right),\\
+RF\_DEPLOY &= f_{RF}\left(X^{(deploy)}_{is}\right).
 \end{aligned}
 \end{equation}
 
 \begin{table}[H]
 \centering
-\small
-\caption{Configuraciones del modelo a comparar}
-\begin{tabularx}{\textwidth}{|P{2.7cm}|P{3.7cm}|Y|Y|}
+\scriptsize
+\caption{Configuraciones de evaluación finales}
+\label{tab:configuraciones}
+\begin{tabularx}{\textwidth}{|P{2.9cm}|P{2.8cm}|Y|Y|}
 \hline
-\textbf{Configuración} & \textbf{Modelo} & \textbf{Información utilizada} & \textbf{Propósito} \\ \hline
-M1 & Regresión logística condicional & Métricas de servicios y recursos. & Baseline básico con telemetría cuantitativa. \\ \hline
-M2 & Regresión logística condicional & Métricas + características derivadas de trazas distribuidas. & Baseline principal que incorpora estructura de llamadas y tiempos por tramo. \\ \hline
-M3 & Regresión logística condicional & Métricas + trazas distribuidas + variables derivadas de eventos de despliegue. & Configuración ampliada para evaluar el valor incremental de la información de despliegue. \\ \hline
+\textbf{Configuración} & \textbf{Modelo} & \textbf{Variables} & \textbf{Función en el estudio} \\ \hline
+LM\_BASE & LambdaMART & Métricas + trazas. & Baseline principal sin despliegues. \\ \hline
+LM\_DEPLOY & LambdaMART & Métricas + trazas + variables de despliegue. & Medir el aporte incremental de eventos de despliegue. \\ \hline
+RF\_BASE & Random Forest & Métricas + trazas. & Modelo comparativo sin despliegues. \\ \hline
+RF\_DEPLOY & Random Forest & Métricas + trazas + variables de despliegue. & Robustez del aporte de despliegues bajo otro algoritmo. \\ \hline
 \end{tabularx}
 \end{table}
 
-La comparación principal de la tesis será M3 frente a M2, porque permite estimar el valor incremental de las variables derivadas de eventos de despliegue una vez consideradas métricas y trazas distribuidas. La comparación M2 frente a M1 se mantendrá como análisis secundario para cuantificar el aporte incremental de las trazas. Este diseño corresponde a una comparación incremental o estudio de ablación de grupos de variables, no a una comparación de tres algoritmos diferentes.
-
-Para aislar el efecto de $X_{\text{despliegue}}$, la construcción del conjunto de servicios candidatos, las ventanas temporales y las reglas de preprocesamiento deberán ser comunes a M1, M2 y M3. El \textit{ground truth} no se utilizará para generar variables predictoras ni para seleccionar servicios candidatos; solamente se empleará para entrenar el modelo cuando corresponda y para evaluar el ranking producido.
-
-La arquitectura experimental prevista organiza las fuentes de datos, la preparación de evidencia y la comparación de configuraciones del modelo. El sistema de reservas o el testbed seleccionado generará telemetría de microservicios; los eventos de despliegue se capturarán desde CI/CD o Kubernetes; y el respaldo documental de incidentes permitirá validar la causa raíz usada como referencia.
+La comparación científica principal será LM\_DEPLOY frente a LM\_BASE, porque responde directamente si las variables derivadas de eventos de despliegue aportan información incremental. RF\_DEPLOY frente a RF\_BASE se usará como análisis de robustez, y LM\_DEPLOY frente a RF\_DEPLOY como comparación secundaria de modelos bajo condiciones equivalentes.
 
 \begin{figure}[H]
 \centering
@@ -383,124 +658,209 @@ La arquitectura experimental prevista organiza las fuentes de datos, la preparac
 \setlength{\fboxsep}{5pt}
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{ccc}
-\archbox[3.2cm]{Sistema de reservas\\o testbed seleccionado}
-& $\longrightarrow$ &
-\archbox[3.2cm]{Microservicios\\en Kubernetes} \\
-& & $\downarrow$ \\
-\archbox[3.2cm]{CI/CD o API\\de Kubernetes}
-& $\longrightarrow$ &
-\archbox[3.2cm]{OpenTelemetry\\Collector} \\
-$\downarrow$ & & $\downarrow$ \\
-\archbox[3.2cm]{Eventos de\\despliegue}
-& $\longrightarrow$ &
-\archbox[4.1cm]{Telemetría alineada\\por ventana temporal} \\
-& & $\downarrow$ \\
-\archbox[3.2cm]{Tickets, postmortems\\o reportes operativos}
-& $\longrightarrow$ &
-\archbox[4.1cm]{\textit{Ground truth}\\anonimizado} \\
-& & $\downarrow$ \\
-\multicolumn{3}{c}{\archbox[8.2cm]{Regresión logística condicional: configuraciones M1, M2 y M3}} \\
+\multicolumn{3}{c}{\archbox[5.8cm]{Sistema real de reservas}} \\
 \multicolumn{3}{c}{$\downarrow$} \\
-\multicolumn{3}{c}{\archbox[6.5cm]{Ranking de causa raíz y análisis estadístico}} \\
+\archbox[3.0cm]{Métricas} &
+\archbox[3.0cm]{Trazas distribuidas} &
+\archbox[3.0cm]{Eventos de despliegue} \\
+\multicolumn{3}{c}{\archbox[4.2cm]{Evidencia de incidentes y timestamps}} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\multicolumn{3}{c}{\archbox[6.5cm]{Anonimización y alineación temporal}} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\multicolumn{3}{c}{\archbox[6.5cm]{Dataset incidente-servicio}} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\archbox[3.2cm]{LambdaMART} &
+\archbox[2.8cm]{Ranking} &
+\archbox[3.2cm]{Random Forest} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\multicolumn{3}{c}{\archbox[4.6cm]{\textit{Ground truth}}} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\multicolumn{3}{c}{\archbox[7.0cm]{NDCG@3 / MRR / Top-1 / Top-3}} \\
+\multicolumn{3}{c}{$\downarrow$} \\
+\multicolumn{3}{c}{\archbox[5.4cm]{Análisis estadístico pareado}} \\
 \end{tabular}
-\caption{Arquitectura experimental prevista}
+\caption{Arquitectura metodológica prevista}
+\label{fig:arquitectura-experimental}
 \end{figure}
-
-En términos operativos, la arquitectura funciona en cinco pasos. Primero, el sistema genera métricas y trazas durante su operación. Segundo, cada despliegue registra qué servicio cambió, en qué momento y con qué versión. Tercero, las señales se alinean temporalmente para observar qué ocurrió antes, durante y después del incidente. Cuarto, la causa raíz documentada se anonimiza y se utiliza como referencia de evaluación. Finalmente, cada configuración del modelo produce un ranking de servicios candidatos, y esos rankings se comparan estadísticamente.
 
 \subsection{Técnica de Investigación}
 
-La técnica principal será la evaluación comparativa de configuraciones del modelo sobre incidentes con causa raíz documentada. En la primera fuente de datos se utilizarán incidentes reales anonimizados del sistema de reservas, incluyendo telemetría, eventos de despliegue y respaldo documental del diagnóstico operativo. En la segunda fuente, si se requiere ampliar cobertura o reproducibilidad, se generarán incidentes controlados asociados a despliegues sobre el entorno experimental seleccionado. En ambos casos, la regresión logística condicional producirá un ranking de candidatos; posteriormente, ese ranking se comparará contra la causa raíz verdadera o validada.
+La técnica de investigación principal será el análisis retrospectivo y la evaluación comparativa de modelos de ranking sobre incidentes reales anonimizados con causa raíz documentada del sistema de reservas estudiado.
 
-Los incidentes experimentales podrán incluir:
+Las técnicas de recolección serán extracción de métricas históricas, extracción de trazas históricas, extracción de eventos de despliegue y revisión documental de incidentes. Las técnicas de preparación serán anonimización, alineación temporal, construcción del dataset incidente-servicio e ingeniería de variables. Las técnicas de modelado serán \textit{Learning-to-Rank} mediante LambdaMART y clasificación supervisada mediante Random Forest. La técnica de validación será validación cruzada agrupada por incidente. La técnica de evaluación será la evaluación computacional de los rankings respecto al \textit{ground truth}. El indicador principal será NDCG@3 y los indicadores secundarios serán MRR, Top-1 Accuracy y Top-3 Accuracy. Las técnicas estadísticas serán Wilcoxon de rangos con signo cuando corresponda, McNemar, Friedman, Cochran's Q y corrección de Holm para comparaciones múltiples.
 
-\begin{itemize}
-    \item despliegue de una versión defectuosa de un servicio;
-    \item cambio que incrementa latencia en una ruta crítica;
-    \item configuración incorrecta introducida mediante despliegue;
-    \item regresión de rendimiento;
-    \item incompatibilidad entre servicios;
-    \item límites de recursos incorrectos asociados a una nueva versión;
-    \item cambio que genera aumento de errores HTTP;
-    \item despliegue que afecta una dependencia \textit{downstream}.
-\end{itemize}
-
-La inyección de fallas se utilizará únicamente como mecanismo complementario para producir escenarios reproducibles con causa raíz conocida, no como una investigación general de \textit{Chaos Engineering}.
+No se introducirán fallas artificiales en el sistema real. La selección de incidentes no exigirá que la causa raíz sea un despliegue: podrán incluirse incidentes temporalmente relacionados con despliegues, incidentes sin despliegue reciente e incidentes cuya causa raíz documentada corresponda a otras condiciones del servicio, siempre que cumplan los criterios de inclusión.
 
 \subsection{Anonimización y confidencialidad}
 
-Los datos reales del sistema de reservas se utilizarán únicamente si pueden anonimizarse sin perder la información necesaria para el análisis. Los nombres de servicios, usuarios, clientes, recursos, direcciones, identificadores internos y cualquier dato sensible serán reemplazados por códigos. No se publicarán datos crudos de producción ni información que permita identificar a la organización o a personas. Cuando corresponda, el uso de los datos estará sujeto a autorización institucional o laboral. El conjunto de datos de trabajo conservará solamente los campos necesarios para comparar las configuraciones del modelo y documentar el \textit{ground truth}.
+Los datos del sistema de reservas serán anonimizados antes de incorporarse al estudio. El nombre de la empresa no se publicará. Los nombres reales de servicios serán reemplazados por códigos, preservando las relaciones topológicas necesarias para RCA. También se removerán o codificarán identificadores internos, nombres de usuarios, clientes, operadores o empleados, URLs, hosts, dominios, IPs, IDs internos y nombres comerciales. No se publicarán datos crudos sensibles; solamente se conservarán variables necesarias para el análisis.
+
+Los timestamps podrán transformarse o desplazarse cuando sea necesario para reducir riesgo de identificación, manteniendo diferencias temporales útiles para construir variables como $\Delta t_{is}$ y ventanas $W_i$. La información de negocio ajena al objetivo de RCA será excluida. La anonimización reduce riesgos de exposición, pero no se asumirá que elimina absolutamente todo riesgo; por ello, el uso de datos estará sujeto a la autorización correspondiente de la organización propietaria y a las condiciones institucionales y de confidencialidad aplicables.
 
 \subsection{Ground truth}
 
-Cada incidente real o experimental deberá permitir identificar una causa raíz principal validada dentro del conjunto de servicios candidatos, de modo que la formulación inicial del modelo cuente con una alternativa positiva por incidente. Formalmente, para que el incidente sea evaluable deberá cumplirse que \texttt{true\_root\_cause} $\in S_i$. Esta verificación será un control de calidad posterior: $S_i$ deberá construirse sin utilizar \texttt{true\_root\_cause}, conocimiento posterior del diagnóstico ni etiquetas del \textit{ground truth}. No se inventará \textit{ground truth} inexistente; los incidentes se incluirán únicamente cuando exista respaldo documental, operativo o experimental suficiente.
+Cada incidente histórico deberá permitir identificar una causa raíz principal validada dentro del conjunto de servicios candidatos. Formalmente, para que el incidente sea evaluable deberá cumplirse:
 
-Cada incidente registrará, como mínimo, los siguientes campos:
+\begin{equation}
+\label{eq:ground-truth-in-candidates}
+\texttt{true\_root\_cause}_i \in S_i.
+\end{equation}
+
+La condición \eqref{eq:ground-truth-in-candidates} será un control de calidad posterior: $S_i$ deberá construirse sin utilizar \texttt{true\_root\_cause}, conocimiento posterior del diagnóstico ni etiquetas del \textit{ground truth}. No se inventará \textit{ground truth} inexistente; los incidentes se incluirán únicamente cuando exista respaldo documental u operacional suficiente, como tickets de incidente, informes o postmortems, registros operativos, evidencia de resolución, análisis técnico documentado, confirmación del servicio responsable o registro de rollback o corrección cuando sea pertinente.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Campos mínimos de ground truth}
+\label{tab:ground-truth}
 \begin{tabularx}{\textwidth}{|P{5cm}|Y|}
 \hline
 \textbf{Campo} & \textbf{Descripción} \\ \hline
-\texttt{incident\_id} & Identificador único del incidente real anonimizado o escenario experimental. \\ \hline
+\texttt{incident\_id} & Identificador único anonimizado del incidente histórico. \\ \hline
 \texttt{candidate\_services} & Conjunto de servicios candidatos $S_i$ evaluados dentro del incidente. \\ \hline
-\texttt{observation\_window\_start} & Inicio de la ventana temporal considerada para alinear telemetría y despliegues. \\ \hline
+\texttt{observation\_window\_start} & Inicio de la ventana temporal considerada para alinear telemetría. \\ \hline
 \texttt{observation\_window\_end} & Fin de la ventana temporal, asociado al inicio del incidente o al límite definido para su observación. \\ \hline
-\texttt{deployment\_timestamp} & Momento exacto del despliegue asociado al escenario. \\ \hline
-\texttt{deployed\_service} & Servicio modificado por el despliegue. \\ \hline
-\texttt{deployment\_version} & Versión o identificador de imagen desplegada. \\ \hline
+\texttt{deployment\_timestamp} & Momento del despliegue relacionado temporalmente, si existe; puede estar presente, ausente o no ser aplicable. \\ \hline
+\texttt{deployed\_service} & Servicio modificado por el despliegue, si existe despliegue aplicable dentro de la ventana considerada. \\ \hline
+\texttt{deployment\_version} & Versión o identificador codificado del cambio desplegado, cuando exista y pueda anonimizarse. \\ \hline
 \texttt{incident\_start\_timestamp} & Momento en que inicia la anomalía observable. \\ \hline
-\texttt{true\_root\_cause} & Servicio, versión, cambio o condición validada como causa raíz. \\ \hline
+\texttt{true\_root\_cause} & Servicio validado como causa raíz principal. \\ \hline
 \texttt{affected\_services} & Servicios que muestran síntomas como consecuencia directa o propagada. \\ \hline
-\texttt{evidence\_source} & Tipo de respaldo del incidente: ticket, postmortem, registro de despliegue, reporte operativo o escenario controlado. \\ \hline
+\texttt{evidence\_source} & Tipo de respaldo: ticket, postmortem, registro operativo, evidencia de resolución, análisis técnico documentado, confirmación del servicio responsable o registro de rollback/corrección cuando corresponda. \\ \hline
 \end{tabularx}
 \end{table}
 
-\subsection{Entrenamiento y evaluación}
+\subsection{Entrenamiento, validación y ajuste de hiperparámetros}
 
-La partición de datos se realizará a nivel de incidente para evitar fuga de información. Todas las filas \textit{(incidente, servicio candidato)} pertenecientes al mismo incidente deberán permanecer juntas en entrenamiento, validación o prueba. Por tanto, la validación cruzada o la partición \textit{train/validation/test} no dividirá candidatos del mismo incidente entre conjuntos distintos. Si existen repeticiones del mismo escenario o incidentes muy relacionados, se considerará una agrupación apropiada para evitar que información equivalente aparezca simultáneamente en entrenamiento y prueba. Adicionalmente, el \textit{ground truth} no se utilizará para construir el conjunto de candidatos ni para generar variables predictoras.
+La partición de datos se realizará estrictamente a nivel de incidente para evitar fuga de información. Todas las filas \textit{(incidente, servicio candidato)} pertenecientes al mismo incidente deberán permanecer juntas en entrenamiento, validación o prueba. Si existen incidentes muy similares, recurrentes o pertenecientes a la misma falla o campaña de despliegue, también se agruparán cuando sea necesario para evitar que información prácticamente duplicada aparezca simultáneamente en entrenamiento y prueba.
 
-Las proporciones finales de partición se definirán durante el diseño experimental detallado, una vez conocida la muestra disponible. El preprocesamiento, la estandarización, la selección de variables y el ajuste del modelo deberán realizarse utilizando exclusivamente información del conjunto de entrenamiento cuando corresponda. Esta decisión es necesaria porque el objetivo es evaluar la capacidad de ranking sobre incidentes no usados para ajustar los parámetros.
+Se utilizará validación cruzada agrupada por incidente mediante Group K-Fold con $K=5$ siempre que el número de incidentes independientes permita formar cinco grupos evaluables con suficiente representación. Si el número de incidentes válidos impide aplicar cinco particiones, $K$ se reducirá al máximo valor factible definido antes del entrenamiento final. Los candidatos de un mismo incidente nunca se separarán entre entrenamiento y prueba, y los incidentes altamente relacionados también se agruparán. El valor de $K$ no se seleccionará mirando resultados finales.
+
+Todo escalamiento, selección de variables, ingeniería de características dependiente de datos, balanceo y selección de hiperparámetros se realizará exclusivamente dentro de los datos de entrenamiento o validación. El fold de prueba no intervendrá en la selección de $\tau$, hiperparámetros ni variables. El parámetro $\tau$ funcionará como hiperparámetro del proceso de construcción de variables y se seleccionará únicamente sobre training/validation dentro del conjunto preespecificado $\{15,30,60,120\}$ minutos.
+
+Los hiperparámetros de LambdaMART podrán incluir número de árboles, tasa de aprendizaje, profundidad o número de hojas, \texttt{min\_data\_in\_leaf}, regularización, \texttt{feature\_fraction} y \texttt{bagging\_fraction}. Para Random Forest se considerarán número de árboles, \texttt{max\_depth}, \texttt{min\_samples\_leaf}, \texttt{max\_features} y \texttt{class\_weight}. La estrategia definitiva de ajuste será \textit{Randomized Search}, por su reproducibilidad, costo computacional manejable y capacidad de explorar eficientemente el espacio de hiperparámetros. El criterio principal de selección será NDCG@3. En Random Forest, la probabilidad estimada se transformará primero en ranking y luego se calculará NDCG@3 sobre dicho ranking para seleccionar hiperparámetros sin usar el conjunto de prueba.
+
+\subsection{Desbalance de clases}
+
+Por construcción, cada incidente tendrá un servicio positivo frente a múltiples candidatos negativos. Para Random Forest se considerarán pesos de clase, submuestreo balanceado o mecanismos equivalentes que no mezclen candidatos de un incidente con otro. Para LambdaMART, el aprendizaje se formulará a nivel de grupos de ranking por incidente; aun así, se controlará la cantidad de candidatos por incidente y su distribución. No se utilizarán técnicas de sobremuestreo que separen artificialmente candidatos de su incidente.
 
 \subsection{Supuestos y diagnóstico del modelo}
 
-Durante el ajuste se evaluarán aspectos como multicolinealidad entre predictores, observaciones influyentes cuando corresponda, estabilidad de coeficientes, suficiencia del tamaño muestral, separación completa o cuasi-completa, consistencia en la construcción de los conjuntos de candidatos y variabilidad de predictores dentro de los estratos. Esta revisión no busca convertir el perfil en un tratado estadístico, sino asegurar que el modelo estimado sea interpretable y metodológicamente defendible.
+El diagnóstico se orientará a modelos basados en árboles y a problemas de ranking. Se evaluará sobreajuste, estabilidad entre folds, sensibilidad a hiperparámetros, importancia de variables, distribución de scores, desbalance, cantidad de candidatos por incidente, fuga de información y generalización a incidentes no observados. Podrá utilizarse \textit{permutation importance} o SHAP como análisis auxiliar de interpretabilidad, siempre que no se convierta en objetivo central de la tesis.
 
-En particular, debido a la naturaleza condicional del modelo, se verificará que los predictores relevantes varíen entre servicios candidatos dentro de un mismo incidente. Una variable global idéntica para todos los candidatos de un incidente, como ``hubo un despliegue antes del incidente'', no discrimina directamente entre servicios dentro de ese estrato. En cambio, una variable a nivel incidente-servicio, como ``el servicio candidato fue desplegado recientemente'', sí puede aportar información para ordenar candidatos.
+También se verificará que las variables de despliegue varíen entre servicios candidatos dentro del mismo incidente. Una variable global idéntica para todos los candidatos, como ``hubo un despliegue antes del incidente'', no ayuda a discriminar dentro del ranking. En cambio, una variable a nivel incidente-servicio, como $D_{is}$ en \eqref{eq:deploy-indicator}, sí puede aportar información para ordenar candidatos.
 
 \subsection{Métricas de evaluación}
 
-El problema se formulará como ranking de candidatos de causa raíz. La regresión logística condicional producirá probabilidades o scores relativos que se utilizarán para ordenar servicios de mayor a menor probabilidad estimada. Por ello, las métricas principales serán:
+El indicador principal de validación del desempeño del ranking será NDCG@3. El valor $k=3$ se fija antes de observar resultados porque, desde el punto de vista operativo, un sistema RCA busca reducir el conjunto de servicios que un operador debe inspeccionar inicialmente.
 
-\begin{itemize}
-    \item \textbf{Top-1 Accuracy}: proporción de incidentes en los que la causa raíz verdadera aparece en la primera posición del ranking.
-    \item \textbf{Top-k Accuracy}: proporción de incidentes en los que la causa raíz verdadera aparece dentro de las primeras $k$ posiciones.
-    \item \textbf{Mean Reciprocal Rank (MRR)}: promedio del inverso de la posición en la que aparece la causa raíz verdadera.
-\end{itemize}
+Para un incidente $i$, DCG@k se define como:
 
-Estas métricas son apropiadas porque el resultado operativo esperado de RCA es una lista priorizada de candidatos, coherente con la evaluación de rankings en recuperación de información \citep{manning2008ir}. Precision, Recall y F1 no serán métricas principales salvo que el modelo produzca conjuntos multietiqueta de causas, ya que podrían no reflejar adecuadamente la calidad ordinal del ranking.
+\begin{equation}
+\label{eq:dcg}
+DCG_i@k =
+\sum_{r=1}^{k}
+\frac{2^{rel_{ir}}-1}{\log_2(r+1)}.
+\end{equation}
+
+La versión normalizada es:
+
+\begin{equation}
+\label{eq:ndcg-i}
+NDCG_i@k =
+\frac{DCG_i@k}{IDCG_i@k}.
+\end{equation}
+
+En este estudio existe inicialmente una única causa raíz principal relevante por incidente. En el ranking ideal, esa alternativa relevante ocupa la primera posición y por tanto $IDCG_i@k=1$ para $k \geq 1$. Si la causa raíz ocupa la posición $r_i \leq k$, entonces:
+
+\begin{equation}
+\label{eq:ndcg-single}
+NDCG_i@k =
+\frac{1}{\log_2(r_i+1)};
+\end{equation}
+
+si $r_i>k$, entonces:
+
+\begin{equation}
+\label{eq:ndcg-zero}
+NDCG_i@k = 0.
+\end{equation}
+
+La métrica agregada se calcula como:
+
+\begin{equation}
+\label{eq:ndcg-avg}
+NDCG@k =
+\frac{1}{N}\sum_{i=1}^{N}NDCG_i@k,
+\end{equation}
+
+y para esta tesis el indicador principal será $NDCG@3$, definido por \eqref{eq:ndcg-avg} con $k=3$.
+
+Los indicadores secundarios serán Top-1 Accuracy, Top-3 Accuracy y MRR. Sea $r_i$ la posición de la verdadera causa raíz en el ranking. Top-1 Accuracy se define como:
+
+\begin{equation}
+\label{eq:top1}
+Top1 =
+\frac{1}{N}\sum_{i=1}^{N} I(r_i=1).
+\end{equation}
+
+Top-3 Accuracy se define como:
+
+\begin{equation}
+\label{eq:top3}
+Top3 =
+\frac{1}{N}\sum_{i=1}^{N} I(r_i \leq 3).
+\end{equation}
+
+MRR se define como:
+
+\begin{equation}
+\label{eq:mrr}
+MRR =
+\frac{1}{N}\sum_{i=1}^{N}\frac{1}{r_i}.
+\end{equation}
+
+NDCG@3 medirá el desempeño principal del ranking con descuento por posición; MRR medirá la calidad global de la posición de la causa raíz; Top-1 medirá localización exacta en primera posición; y Top-3 medirá utilidad operacional dentro de los tres primeros candidatos. Accuracy, Precision, Recall o F1 no serán métricas principales de clasificación, salvo como análisis auxiliar explícitamente justificado.
 
 \subsection{Análisis estadístico}
 
-El análisis estadístico considerará que las configuraciones M1, M2 y M3 se evaluarán sobre los mismos incidentes, por lo que las comparaciones serán pareadas. No se aplicará automáticamente una misma prueba a todas las métricas, ya que Top-1 Accuracy, Top-k Accuracy y MRR tienen naturalezas distintas.
+Las predicciones de las cuatro configuraciones se generarán sobre los mismos incidentes, por lo que las comparaciones serán pareadas. La comparación principal será LM\_DEPLOY frente a LM\_BASE. Para NDCG@3 y MRR se utilizará una prueba pareada no paramétrica apropiada, como Wilcoxon de rangos con signo cuando sus condiciones sean razonables, reportando diferencia de desempeño, intervalos de confianza y tamaño del efecto. Para Top-1 y Top-3 se utilizará McNemar en comparaciones pareadas binarias.
 
-Para resultados binarios pareados por incidente, como éxito o fallo en Top-1 y Top-k, se considerará la prueba de Cochran's Q como contraste global cuando se comparen las tres configuraciones. Si corresponde realizar comparaciones post hoc, se utilizarán pruebas de McNemar pareadas con corrección de Holm para comparaciones múltiples \citep{agresti2013categorical}. Para métricas de ranking por incidente, como Reciprocal Rank, se utilizará una comparación pareada apropiada; Friedman podrá emplearse como contraste global de las tres configuraciones y Wilcoxon de rangos con signo como comparación post hoc con corrección de Holm.
+Si se realiza una comparación global de las cuatro configuraciones, se considerará Friedman para NDCG@3 y MRR, y Cochran's Q para resultados binarios Top-1 y Top-3. Las comparaciones post hoc aplicarán corrección de Holm. Además de valores $p$, se reportarán magnitud de la diferencia, intervalos de confianza y tamaño de efecto cuando aplique. Una diferencia estadísticamente significativa no se interpretará automáticamente como relevancia práctica.
 
-La comparación principal será M3 frente a M2, porque evalúa el valor incremental de las variables derivadas de eventos de despliegue una vez consideradas métricas y trazas. Además de valores $p$, se reportarán diferencias absolutas en Top-1 y Top-k, diferencias en MRR, intervalos de confianza y tamaños de efecto cuando sean aplicables. El análisis no asumirá de antemano que M3 será superior; reportará mejora, ausencia de mejora o degradación según los resultados.
+\subsection{Matriz de trazabilidad metodológica}
+
+\begin{landscape}
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Trazabilidad entre problema, variables, modelos e indicadores}
+\label{tab:trazabilidad}
+\begin{tabularx}{\linewidth}{|P{4cm}|P{4cm}|P{4cm}|P{3.6cm}|Y|Y|}
+\hline
+\textbf{Elemento} & \textbf{Objetivo asociado} & \textbf{Variable o factor} & \textbf{Comparación} & \textbf{Indicador} & \textbf{Técnica de análisis} \\ \hline
+Pregunta principal: aporte de despliegues & Objetivo general y objetivo específico 10 & Inclusión de $X^{(despliegue)}_{is}$ & LM\_DEPLOY vs LM\_BASE & NDCG@3 & Comparación pareada; Wilcoxon cuando corresponda \\ \hline
+Robustez del aporte & Objetivo específico 7 & Inclusión de $X^{(despliegue)}_{is}$ & RF\_DEPLOY vs RF\_BASE & NDCG@3, MRR, Top-1, Top-3 & Comparación pareada; McNemar para métricas binarias \\ \hline
+Comparación secundaria de modelos & Objetivo específico 11 & Modelo utilizado & LM\_DEPLOY vs RF\_DEPLOY & NDCG@3 & Comparación pareada sin supuesto de superioridad previa \\ \hline
+\end{tabularx}
+\end{table}
+\end{landscape}
 
 \subsection{Delimitación Espacial y Temporal}
 
-La delimitación espacial corresponde al sistema de reservas cuyos datos reales anonimizados sean autorizados para análisis y, de forma complementaria, a un entorno experimental de microservicios desplegado en Kubernetes, ejecutado en infraestructura local o de laboratorio. La delimitación temporal corresponderá al periodo académico definido por la maestría, a la ventana histórica de incidentes autorizada para el estudio y a la ventana de observación previa $W_i = [t_{\text{incidente}}-\tau, t_{\text{incidente}}]$ utilizada para alinear telemetría y despliegues. La amplitud $\tau$ será definida durante el diseño experimental detallado y fijada antes de la evaluación final. Al no contar con fechas administrativas oficiales en los documentos proporcionados, el cronograma se expresa en meses relativos.
+La delimitación espacial corresponde al sistema de reservas basado en microservicios operado por una empresa boliviana, cuyos datos serán analizados de forma anonimizada. No se publicarán nombre de la empresa, ubicación exacta, nombres reales de servicios, infraestructura, plataforma cloud, hosts, dominios ni identificadores internos.
+
+La delimitación temporal tiene dos niveles. El primero corresponde al período histórico de incidentes autorizado por la organización propietaria del sistema; sus fechas concretas no se inventan en este perfil y se fijarán según disponibilidad y autorización de la fuente de datos. El segundo corresponde a ventanas de observación definidas respecto al timestamp de inicio de cada incidente, especialmente la ventana de despliegue $W_i$ de \eqref{eq:deployment-window}. Al no contar con fechas administrativas oficiales en los documentos proporcionados, el cronograma se expresa en meses relativos.
 
 \subsection{Población y muestra}
 
-La población conceptual está constituida por incidentes de microservicios en los que una causa raíz principal produce síntomas observables en telemetría y existe un conjunto identificable de servicios candidatos. La muestra estará compuesta principalmente por incidentes reales anonimizados del sistema de reservas que cuenten con métricas, trazas distribuidas, historial de despliegues y respaldo documental de la causa raíz. De forma complementaria, se incorporarán escenarios controlados generados sobre el testbed seleccionado cuando sea necesario cubrir tipos de falla no presentes en los datos reales o aumentar la reproducibilidad del estudio.
+La población conceptual está constituida por incidentes de arquitecturas de microservicios con una causa raíz principal localizada a nivel de servicio, síntomas propagables y disponibilidad suficiente de telemetría e historial de despliegue. La población accesible corresponde a los incidentes históricos del sistema de reservas de la empresa boliviana dentro del período autorizado para la investigación. La muestra estará compuesta por los incidentes que satisfagan los criterios de inclusión.
 
-Serán elegibles los incidentes que cuenten, como mínimo, con una causa raíz principal validable a nivel de servicio, un conjunto identificable de servicios candidatos, métricas suficientes para las variables definidas, trazas distribuidas suficientes para caracterizar relaciones entre servicios, historial de despliegues disponible para la ventana temporal considerada, marcas temporales suficientes para alinear telemetría, incidente y despliegues, y evidencia documental, operativa o experimental que permita establecer el \textit{ground truth}. No se exigirá que exista un despliegue reciente; se exigirá información suficiente para determinar si lo hubo o no.
+Serán elegibles los incidentes que cuenten con una causa raíz principal documentada a nivel de servicio, conjunto reproducible de servicios candidatos, métricas disponibles, trazas suficientes, historial de despliegues disponible, timestamps sincronizables y evidencia documental u operacional suficiente para establecer el \textit{ground truth}. No se exigirá que exista un despliegue reciente asociado al incidente.
 
-Quedarán fuera de la formulación inicial los incidentes sin causa raíz verificable, con \textit{ground truth} ambiguo, con múltiples causas raíz principales inseparables, con causa raíz completamente fuera del conjunto de componentes estudiados, sin métricas o trazas suficientes, sin información temporal suficiente para sincronizar señales o sin historial de despliegues disponible para la ventana evaluada. El tamaño final de la muestra se determinará durante el diseño experimental detallado, considerando disponibilidad de incidentes válidos, calidad del \textit{ground truth}, variabilidad de resultados y potencia estadística.
+Quedarán fuera los incidentes con \textit{ground truth} ambiguo, múltiples causas inseparables, falta de telemetría, falta de trazas, timestamps insuficientes, causa raíz fuera del alcance, causa raíz fuera del conjunto estudiado o ausencia de información necesaria para construir candidatos. También se excluirán casos cuya documentación no permita sostener una única causa raíz principal a nivel de servicio.
+
+No se inventará un tamaño muestral arbitrario. El tamaño final se determinará mediante disponibilidad de incidentes históricos válidos, estabilidad de intervalos de confianza y, cuando sea aplicable, análisis o simulación de potencia para comparaciones pareadas. Si falta información para fijar $N$, se documentará explícitamente qué dato falta y cómo afecta la precisión esperada de las estimaciones. Debido a que la evidencia empírica principal provendrá de un único sistema real, los resultados no pretenden generalizar automáticamente a todas las arquitecturas de microservicios; la validez externa deberá discutirse como limitación.
 
 \section{Cronograma de Actividades}
 
@@ -508,18 +868,21 @@ Quedarán fuera de la formulación inicial los incidentes sin causa raíz verifi
 \centering
 \small
 \caption{Cronograma tentativo en meses relativos}
+\label{tab:cronograma}
 \begin{tabularx}{\textwidth}{|P{5.2cm}|*{10}{>{\centering\arraybackslash}X|}}
 \hline
 \textbf{Actividad} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9} & \textbf{10} \\ \hline
 Revisión bibliográfica y estado del arte & X & X & & & & & & & & \\ \hline
-Diseño experimental detallado & & X & X & & & & & & & \\ \hline
-Anonimización y validación de datos reales & & & X & X & & & & & & \\ \hline
-Selección y preparación del testbed complementario & & & X & X & & & & & & \\ \hline
-Instrumentación con OpenTelemetry y captura de eventos de despliegue & & & & X & X & & & & & \\ \hline
-Implementación de la regresión logística condicional y configuraciones M1/M2 & & & & & X & X & & & & \\ \hline
-Integración de variables de despliegue en la configuración M3 & & & & & & X & X & & & \\ \hline
-Evaluación con datos reales y experimentos controlados & & & & & & & X & X & & \\ \hline
-Análisis estadístico de resultados & & & & & & & & X & X & \\ \hline
+Autorización, acceso y criterios de confidencialidad & X & X & & & & & & & & \\ \hline
+Extracción histórica y anonimización de datos & & X & X & & & & & & & \\ \hline
+Revisión documental y validación de incidentes & & X & X & X & & & & & & \\ \hline
+Alineación temporal de métricas, trazas y despliegues & & & X & X & & & & & & \\ \hline
+Construcción del dataset incidente-servicio y candidatos & & & X & X & & & & & & \\ \hline
+Ingeniería de variables de métricas, trazas y despliegues & & & & X & X & & & & & \\ \hline
+Implementación de LambdaMART y Random Forest & & & & & X & X & & & & \\ \hline
+Ajuste de hiperparámetros con training/validation & & & & & & X & X & & & \\ \hline
+Evaluación con NDCG@3, MRR, Top-1 y Top-3 & & & & & & & X & X & & \\ \hline
+Análisis estadístico pareado e interpretación & & & & & & & & X & X & \\ \hline
 Redacción, revisión y ajuste del documento final & & & & & & & & & X & X \\ \hline
 \end{tabularx}
 \end{table}
@@ -541,6 +904,6 @@ Redacción, revisión y ajuste del documento final & & & & & & & & & X & X \\ \h
 \section*{Anexos}
 \addcontentsline{toc}{section}{Anexos}
 
-Como anexos previstos para la tesis final se incluirán configuraciones de despliegue, especificación de escenarios experimentales, esquema de datos de \textit{ground truth}, scripts de recolección de telemetría y resultados detallados de las pruebas estadísticas. En este perfil no se incluyen resultados experimentales porque todavía no han sido obtenidos.
+Como anexos previstos para la tesis final se incluirán el esquema anonimizado de datos de \textit{ground truth}, criterios de inclusión y exclusión de incidentes, procedimiento de anonimización, especificación de construcción del dataset incidente-servicio, scripts reproducibles de evaluación y resultados detallados de las pruebas estadísticas. En este perfil no se incluyen resultados empíricos porque todavía no han sido obtenidos.
 
 \end{document}
