@@ -1,0 +1,22 @@
+id,inicio,tipo,severidad,candidatos,alertas,despliegues,det,inv,dur,rec,inicial,principales,contribuyen,mecanismo
+E01,01-03 08:42,confirmación fallida,alta,GRPD,GRP,P23,5,9,26,54,R,P,R,Pagos agota el plazo de autorización y Reservas amplifica la espera con reintentos sin límite. La pasarela recibe la respuesta tardía.
+E02,01-06 17:11,disponibilidad lenta,media,GDRA,DG,-,3,12,14,35,D,D,-,Una consulta de disponibilidad recorre todo el índice.
+E03,01-12 21:34,pago rechazado,alta,GRPAN,PR,A48,6,10,42,71,P,P,-,Pagos redondea mal el importe de la solicitud.
+E04,01-13 11:20,reserva duplicada,alta,GRD,R,R78,17,28,73,119,D,R,-,Dos escrituras concurrentes en Reservas eluden el control de unicidad.
+E05,01-22 06:54,acceso denegado,crítica,GADR,GA,A16,2,4,11,22,A,A,-,Una versión de Autenticación elimina una clave todavía vigente.
+E06,01-28 15:09,notificación perdida,baja,NRG,N,-,21,38,19,48,,N,-,Notificaciones descarta mensajes tras una interrupción de su consumidor.
+E07,02-02 10:31,conflicto horario,media,GRDA,RD,D60,8,19,37,82,R,D,R,Disponibilidad convierte mal la zona horaria y Reservas omite la segunda comprobación del intervalo.
+E08,02-05 18:06,saturación de conexiones,crítica,GRDPAN,DRGP,-,2,7,31,51,G,D,-,Disponibilidad no libera conexiones a su base de datos al cancelar consultas.
+E09,02-09 13:45,comunicación interrumpida,alta,GRPA,GRP,?,4,14,,64,P,?,?,"Los cortes entre Reservas y Pagos admiten dos explicaciones, sin respaldo para distinguirlas."
+E10,02-10 09:52,degradación tras despliegue,media,GRAD,RG,R34|R8|D41,7,13,18,42,R,R,-,La nueva versión de Reservas desactiva la caché.
+E11,02-16 00:27,confirmación fallida,alta,GRPDN,GRN,N91,13,26,54,103,N,R,N,Reservas espera una notificación síncrona y Notificaciones bloquea su cola de envío.
+E12,02-18 16:48,acceso denegado,media,GA,GA,-,5,8,9,24,G,G,-,La pasarela recorta el encabezado de autenticación.
+E13,02-24 12:17,reserva duplicada,alta,GRDP,RD,R56,19,36,68,145,R,RD,-,Reservas admite escrituras repetidas y Disponibilidad concede bloqueos incompatibles. Ambos defectos están delimitados en el supuesto.
+E14,02-27 20:12,disponibilidad lenta,baja,GDR,D,?,9,31,25,46,D,D,-,Una caché de Disponibilidad caduca para todas las rutas a la vez.
+E15,03-01 07:39,pago rechazado,alta,GRPA,PRG,P104,4,10,22,39,P,P,-,Pagos interpreta un rechazo transitorio como definitivo.
+E16,03-07 14:13,notificación tardía,baja,NRP,NR,R11,16,34,47,99,R,N,-,Un consumidor de Notificaciones queda detenido.
+E17,03-11 22:56,degradación tras despliegue,crítica,GRDAP,GARD,G7,1,5,8,18,G,G,-,La pasarela reduce el límite de conexiones por una configuración recién publicada.
+E18,03-18 11:03,conflicto horario,media,GRD,RD,-,12,23,,76,R,?,?,Las marcas de la operación no permiten atribuir el conflicto entre agenda y confirmación.
+E19,03-19 15:28,saturación de conexiones,alta,GRPDN,RGP,P17|R59,6,15,39,90,R,R,P,Reservas retiene conexiones de base de datos y Pagos multiplica las solicitudes de comprobación.
+E20,03-25 19:40,comunicación interrumpida,media,GRAN,GA,-,8,17,29,50,A,A,-,El cliente interno de Autenticación resuelve un destino obsoleto.
+E21,03-30 05:21,confirmación fallida,media,GRDPA,RG,D84,10,22,,87,,R,-,Reservas rechaza identificadores válidos. Se desconoce la hora de identificación.

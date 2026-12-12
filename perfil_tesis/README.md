@@ -1,30 +1,30 @@
-# Perfil de tesis
+# Perfil de tesis de maestría
 
-Archivo principal: `main.tex`.
+El texto está en [main.tex](main.tex) y la versión de lectura en [main.pdf](main.pdf). El [reporte de correcciones](REPORTE_CORRECCIONES.md) es interno. La bibliografía se mantiene en [biblio.bib](biblio.bib) con natbib, BibTeX y apalike.
 
-## Compilacion
+## Compilación
 
-Desde este directorio:
+Desde `perfil_tesis/`, con pdfLaTeX, BibTeX y latexmk disponibles, ejecutar
 
 ```bash
 TEXMFVAR="$(pwd)/.texmf-var" LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 latexmk -pdf main.tex
 ```
 
-La plantilla usa `natbib` con `apalike`, por lo que `latexmk` ejecuta BibTeX cuando corresponde. Dependencias principales: `pdflatex`, `bibtex`, `natbib`, `babel` con idioma espanol, `geometry`, `graphicx`, `tabularx`, `booktabs`, `lscape`, `hyperref` y `url`. Se usa `babel` con `provide=*` porque la instalacion local de TinyTeX no incluye `spanish.ldf` clasico. El interlineado 1.5 se fija con `\baselinestretch` para evitar depender de `setspace`, que no esta instalado localmente. Las tablas usan `\raggedright` estandar en vez de `ragged2e`.
+Se necesitan `Umsa-logo.jpg`, `biblio.bib` y `diagnostico/resumen.tex`. Para compilar en un directorio limpio basta con copiar esos recursos respetando las rutas y añadir `main.tex`. Se emplean Latin Modern, babel en español, microtype, geometry, natbib, amsmath, amssymb, graphicx, booktabs, array, tabularx, float, url e hyperref. No se requiere Biber. Los archivos auxiliares de compilaciones antiguas almacenados en Git no son fuentes del perfil.
 
-## Informacion pendiente
+## Ejemplos cuantitativos
 
-Reemplazar en `main.tex`:
+Los casos son ficticios y no contienen datos de la empresa. La tabla de la sección 3.1 se incorpora desde un archivo generado e incluido en el repositorio. Python solo es necesario para comprobar o reconstruir los ejemplos.
 
-- `[NOMBRE DEL ESTUDIANTE]`
-- `[NOMBRE DEL TUTOR]`
-- Gestion institucional si no corresponde a `2026`
-- Fechas administrativas oficiales del programa
-- Linea de investigacion, tribunal u otros datos si la carrera los solicita
-- Confirmacion de autorizacion para usar datos reales anonimizados del sistema de reservas
-- Criterios finales de anonimización y lista de campos permitidos para el analisis
-- Respaldo disponible para cada incidente: ticket, postmortem, registro de despliegue o reporte operativo
+```bash
+python3 diagnostico/ejemplos.py --check
+```
 
-## Observaciones bibliograficas
+El [diccionario del diagnóstico](diagnostico/README.md) documenta los campos, los cálculos y cómo regenerarlos. No se deben usar los ejemplos para ajustar modelos ni estimar un efecto empírico.
 
-La plantilla oficial del perfil usa `natbib` y `apalike`. Existe en el directorio fuente un ejemplo separado de bibliografia ISO 690 con `biblatex`, pero no fue adoptado para no cambiar el sistema bibliografico de la plantilla principal. No quedaron referencias marcadas como pendientes de verificacion.
+## Antes de la presentación institucional
+
+- Completar el tutor guía en `\tutor` y confirmar la gestión de portada y las fechas del programa.
+- Obtener autorización, definir retención y anonimización, revisar la cobertura real de cada fuente y acordar el acceso de los revisores.
+- Confirmar la viabilidad de los tres grados, el volumen de familias independientes y los parámetros operativos propuestos antes de la prueba.
+- Verificar los metadatos originales de las referencias en los catálogos editoriales según el reporte de correcciones.
