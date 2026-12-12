@@ -1,0 +1,11 @@
+OBSERVACIONES GENERALES
+
+- Existe una ambigueadad muy latente y  fuerte, hace que el problema de investigacion no este delimitado, existe una ambiguedad entre "Precisión de Clasificación" y "Calidad de Ranking"; En la pregunta de investigación se habla de "mejorar la precisión de localización". Sin embargo, el problema se modela matemáticamente como un problema de "ordenamiento ordinal" o  "Learning-to-Rank" evaluado mediante probablemente los indicadores  NDCG@3 y MRR. Leyendo el perfil confunde la métrica estricta de Precisión de clasificación con la "calidad del ranking" y  genera una ambigüedad conceptual en el planteamiento.
+- Existe una ausencia de un diagnóstico cuantitativo real del problema (si es que se tiene ya la información) ya que se describe el problema desde una perspectiva puramente teórica. No presenta "ningún dato ni métrica previa del "sistema real de reservas boliviano" (por ejemplo: frecuencia de incidentes, tiempo promedio de diagnóstico, etc., o porcentaje de veces que los operadores fallan al localizar la causa raíz. Sin esta línea base, es imposible dimensionar la severidad real del problema.
+- El planteamiento excluye de forma tajante los incidentes multicausales "inseparables" para simplificar la etiqueta a Y_{is} \in 0, 1. En arquitecturas complejas de microservicios, las fallas generalmente son el resultado de la interacción de múltiples condiciones anómalas. Forzar el planteamiento del problema a una única causa raíz por incidente limita la representatividad práctica del estudio.
+
+
+
+CONCLUSION:
+
+RECHAZADO por las observaciones

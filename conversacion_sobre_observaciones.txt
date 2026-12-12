@@ -1,0 +1,108 @@
+2:082 minutos y 8 segundosYa vamos a eh vamos con
+2:182 minutos y 18 segundoseh Óscar, Óscar Antonio Rondo Rodríguez.
+2:232 minutos y 23 segundosÓscar Antonio, buenos días. Acá acá estoy, Óscar, ya.
+2:302 minutos y 30 segundosA ver qué tienes acá. Aquí hay algunos indicadores que están un poco consumidos, ¿no? El indicador NDCg, por ejemplo, y MRR.
+2:422 minutos y 42 segundosEh, sí estaba compartiendo pantalla. Eh, no, no se ve.
+2:472 minutos y 47 segundosAh, ya, ya. Okay, okay. Un momento, un momento, un momento, un momento, un momento, un momento, un momento, un momento.
+2:572 minutos y 57 segundosA ver, un momento, un momento. Ócar, ahí está.
+3:083 minutos y 8 segundosAhora sí. Está.
+3:163 minutos y 16 segundosAhí está. Este es, ¿verdad?
+3:223 minutos y 22 segundosAquí el Sí, es ese el momento aquí el mdl
+3:333 minutos y 33 segundosdice existe problemas de ordenamiento ordinar o learning rank evaluado mediante probablemente los indicadores.
+3:413 minutos y 41 segundosLeyendo el perfil confunde la métrica estricta de precisión de clasificación con la calidad de ranking y genera ambiguad conceptual y al planeamiento.
+3:503 minutos y 50 segundosO sea, no está delimitado.
+3:583 minutos y 58 segundosSi es justamente el término, si no me equivoco, ¿verdad? Hay una confusión entre la precisión y la calidad del ranking.
+4:054 minutos y 5 segundosSí, sí, sí. Problema aquí. Ah, ya esto está excelente. Entrada está bien.
+4:144 minutos y 14 segundos¿Qué medida micropción de variables tarifadas de eventos de despliegue basado en LN Mars que utiliza de trá mejora la precisión de localización de
+4:234 minutos y 23 segundosraíz en incidentes de un sistema de reservos basado en microservicios? Hm. Ya. Aquí
+4:294 minutos y 29 segundoslo que te falta es la comparación.
+4:354 minutos y 35 segundosAhora, la recomendación que siempre les estoy hablando de esto es que incorpores, bueno, no sé si el learning
+4:424 minutos y 42 segundosto rank o lambda mar que estás utilizando, utiliza una variable de respuesta eh multiclase
+4:524 minutos y 52 segundoso estás utilizando otro tipo de de modelos respuesta única,
+4:584 minutos y 58 segundoso sea, respuesta univariante. Entonces acá lo que hay que cambiar es de respuesta. Si es respuesta univariante,
+5:065 minutos y 6 segundoscambiar a respuesta multivariante o puede ser multiclase.
+5:145 minutos y 14 segundosAh, ya, perfecto. Que ahí eso lo menciona la pregunta, ¿verdad? Eso tiene que mencionar la pregunta. Okay.
+5:205 minutos y 20 segundosY también tiene que mencionar en la pregunta de investigación, ¿cuál va a ser el indicador que va a ser la va a realizar esa comparación?
+5:295 minutos y 29 segundosAh, ya. podía ser, por ejemplo, un un RMSE, ¿no? O un erro cuático medio. Bueno, no
+5:385 minutos y 38 segundoslo sé. Tal vez tú tendrías que averiguar esa situación, pero dentro de las observaciones que
+5:455 minutos y 45 segundosque que está justamente es el primero, el más fuerte, ¿no?
+5:505 minutos y 50 segundosEh, sí, justamente esa confusión de bueno, esas dos palabras que utilicé que sí se vuelven vivo, ¿verdad?
+5:575 minutos y 57 segundosSí. Eh, sí, incluso estaba pensando en cambiar eh, tal vez sí se puede ir al título porque ah en varias partes
+6:066 minutos y 6 segundosutilizo la palabra clasificación y no, perdón, precisión y creo que es la que no va. Es más que todo la calidad de
+6:136 minutos y 13 segundoszanking es lo que quiero lo que quiero mostrar. Tal vez esa palabra de clasificación en el título, en la pregunta y en varios lugares es lo que causa la ambigüedad.
+6:246 minutos y 24 segundosYa. Entonces, calidad de ranking, ya implícitamente tú tienes que
+6:306 minutos y 30 segundosaveriguar sobre un indicador, un índice, un indicador que compare la calidad del ranking dado por un modelo
+6:396 minutos y 39 segundosversus otro. Ese también tiene que estar mencionado. Ah, ya. Sí. Okay.
+6:456 minutos y 45 segundosAhora, una pregunta. La calidad del ranking, la calidad del ranking tendría que ser multivariante. Si si estás utilizando variables de respuesta
+6:536 minutos y 53 segundosnumérica, la calidad del ranking, como tú me estás afirmando, debe ser m multivariante. O sea, pueden ser dos
+7:017 minutos y 1 segundovariables que puedas estar trabajando o tres, no importa, pero ya a partir de dos ya es multivarible.
+7:097 minutos y 9 segundosY no hagas Y no hagas un modelo donde encuentres la calidad de multiranking con una sola variable de respuesta si es numérica.
+7:217 minutos y 21 segundosDe acuerdo, hazlo con dos.
+7:247 minutos y 24 segundosAh, ya. Así, así vas a cambiar el término eh, que inclusive va a estar en el título, ¿no? Que probablemente sea ya multivariante.
+7:347 minutos y 34 segundosLe das ese título, le das ese tono a tu perfil de tesis, va a cambiar muchísimo, pero va a ser eh mucho más eh bueno,
+7:437 minutos y 43 segundosacadémicamente va a estar mucho más sustentado, ¿me entiendes?
+7:487 minutos y 48 segundosSí. Eh, okay, okay. Eh, por ejemplo, acá voy a comparar a parte voy el Landa
+7:557 minutos y 55 segundosMarte es el principal eh principal que voy a utilizar y voy a utilizar otro para la comparación. El el otro modelo que utiliza para la comparación igual
+8:038 minutos y 3 segundostiene que ser ah despuesta multivariante o sí. Ah,
+8:118 minutos y 11 segundosporque aquí por ejemplo eh por ejemplo esa y. y/is
+8:198 minutos y 19 segundosque está entre 0 y 1. Esa no es recomendable. Yo no te recomiendo que utilices una variable dicotómica. Ya hay
+8:278 minutos y 27 segundosvarias propuestas con respuesta e eh
+8:358 minutos y 35 segundosdicotómica, o sea, de cero o uno, de dos categorías. Si quieres, si pretendes realizar, o sea, si quieres mejorar el el modelo, tendría que ser en el caso de
+8:448 minutos y 44 segundosque fuera clasificación, te digo, si en el caso de que fuera clasificación tendría que ser multiclas, ¿okay?
+8:528 minutos y 52 segundosPero lo estás cambiando, ¿verdad? a calidad calidad de ranking. Entonces, sí, exacto.
+8:588 minutos y 58 segundosSi es calidad de ranking, a donde vas a ir, entonces tendrías que cambiar, por un lado, tendrías que cambiar eh el tono de univariante a multivariante.
+9:089 minutos y 8 segundosTendrías que utilizar dos variables de análisis, en el cual vas a utilizar el modelo donde estos dos, estas dos variables van a entrar y van a hacer el
+9:169 minutos y 16 segundosproceso, ¿de acuerdo? y o se van a comparar con otro modelo que también va a recibir
+9:249 minutos y 24 segundosuna variable eh multivariante de respuesta y que hagas la respectiva comparación.
+9:329 minutos y 32 segundosEsa es una buena eh una buena comparación y además prácticamente es muy buena propuesta.
+9:419 minutos y 41 segundosAh, ya. Perfecto. Entonces, okay, voy a lo voy a revisar, profesor. Gracias. Ya.
+9:479 minutos y 47 segundosOkay, perfecto. Eh, bueno, esa es la primera, esa es la más fuerte, ¿verdad? La primera observación. Sí, es la más fuerte de todas. Es eso.
+9:569 minutos y 56 segundosEn la segunda, eh, yo, bueno, la segunda creo que es más respecto al preanálisis de los datos, que nunca lo menciono.
+10:0710 minutos y 7 segundosFrecuencia de incidentes, tiempo promedio diagnóstico, ¿verdad? El porcentaje de veces que los operadores fallan en al localizar la causa raíz.
+10:1510 minutos y 15 segundosSin esta línea es imposible dimensionar la severidad del problema. Sí, sí, sí, claro. Muestras el problema, pero directamente te pasas sin describir ese
+10:2310 minutos y 23 segundosproblema. Asumes que ya existe. De varios seas así. Asumes de que ya existe, pero no describes cómo es ese
+10:3110 minutos y 31 segundosproblema, ¿no? La dimensión de esa severidad de de ese problema. No lo dimensionas muy bien, no lo describes, mejor dicho.
+10:4210 minutos y 42 segundosAh, ya. Ahora, si va a ser multivariante, entonces tendría que tener un tono de esa de esa variable, ¿no? De esa variable que se va a incluir
+10:5010 minutos y 50 segundoso que está realizando algún tipo de influencia sobre ese problema e que va a tener un
+10:5710 minutos y 57 segundostono ya más multivariante. Entonces, si lo describemos bien, entonces con el modelo que vas a proponer va a dar
+11:0411 minutos y 4 segundosrespuesta a ese problema y que lo vas a describir en el diagnóstico.
+11:1211 minutos y 12 segundosEn el diagnóstico, ¿no?, que se encuentra por acá. Planteamiento, perdón, diagnóstico y planteamiento de problema. Exactamente.
+11:1911 minutos y 19 segundosPerfecto. Y dale más eh más descripción a este diagnóstico.
+11:2511 minutos y 25 segundosEh, coloca más eh ecuaciones, ¿no? Así palabras, más ecuaciones, se va a entender mucho mejor, mucho más rápido.
+11:3211 minutos y 32 segundosClaro, no te digo que borres todo, ¿no?
+11:3511 minutos y 35 segundosSino que incluyas algunas ecuaciones como la que se encuentra aquí en la uno. Está perfecta.
+11:4011 minutos y 40 segundosOkay. Si colocas algo de vectores, matri mejor, es más entendido,
+11:4811 minutos y 48 segundosporque por ejemplo esta de la función f no se no no no es una función donde después
+11:5711 minutos y 57 segundosaparece ya argumento de ordenamiento y este de aquí, mira, este
+12:0612 minutos y 6 segundosen un inicio yo tenía confunción. ¿Qué es esto? Si es una función, su indicador y más abajo, claro, está más abajo y
+12:1312 minutos y 13 segundosaquí también habla eso por su notación causa confusión.
+12:2012 minutos y 20 segundosOkay, voy a mejorar la anotación entonces y añadir un poco más de eh explicación matemática.
+12:2612 minutos y 26 segundosSí, exacto. Okay.
+12:3112 minutos y 31 segundosY tenía otra pregunta respecto a la última observación. Eh, ya.
+12:3812 minutos y 38 segundosAh, yo aquí específicamente delimito todo el perfil a que voy a hallar una única causa rais, pero esa era la
+12:4512 minutos y 45 segundosobservación que ah estoy eh bueno, acá mismo lo digo que eh
+12:5212 minutos y 52 segundosno voy a no voy a investigar ni eh tener resultados sobre múltiples causas. Estoy
+13:0113 minutos y 1 segundoespecificando que solo voy a hallar a la causa de más probable. Eh, ¿ese es un problema o debería extenderlo para
+13:0913 minutos y 9 segundoshallar un conjunto de posibles causas raíces? Creo que eso eso está, o sea, es una solución al problema de investigación. Si es un si
+13:1813 minutos y 18 segundoses una solución, o sea, si tu problema de investigación necesita que explique
+13:2413 minutos y 24 segundoslo que es las causas raíces, debería ir, no debería ir. Pero si esa explicación
+13:3013 minutos y 30 segundosde la causa raíz hacia el problema no es un complemento, no lo pongas. Tienes que ir directamente al grano.
+13:3813 minutos y 38 segundos¿Cómo lo vas a resolver el problema de investigación y no te extiendas a otras otras ramificaciones que pueden haber como problemas, ¿no?
+13:4813 minutos y 48 segundosSí. Okay. Ah, ya. Sí. Es mi duda del tercer tercero porque ya lo con el con la pregunta de investigación ya te limites.
+13:5713 minutos y 57 segundosEste es el problema.
+13:5913 minutos y 59 segundosque pueda resolverse mediante este método o métodos de comparación y lo voy a resolver con el menor eh error, la menor discrepancia, etcétera, etcétera.
+14:0914 minutos y 9 segundosY para ello voy a utilizar este indicador, me va a ayudar a hacer que la mi propuesta sea mucho mejor que lo que se tenía tradicionalmente.
+14:1814 minutos y 18 segundosEse es un eh bueno, es una es una tesis de tipo justamente tipo experimental.
+14:3114 minutos y 31 segundosAhora, si en tu problema de investigación tienes que, o sea, la resolución de tu problema de investigación
+14:3814 minutos y 38 segundostrata necesariamente sí o sí de explicar la raíz causa, este, en este caso unívoca, ¿verdad? Es
+14:4614 minutos y 46 segundosona única. Entonces, el modelo tendría que dar respuesta a ese a esa problemática de la causa ra.
+14:5414 minutos y 54 segundosTu modelo estás proponiendo, con ese modelo vas a resolver esto y además esto. Eso sería como una un problema secundario.
+15:0315 minutos y 3 segundosSi pasa por eso, si es obligatorio, colócalo y explícalo, no hay problema.
+15:0815 minutos y 8 segundosPero que no sean varios, ¿no? Ya uno está bien, pero ya dos, tres, ya. Bueno, depende de ti, depende también de tu tiempo, porque vas a tener que explicar
+15:1715 minutos y 17 segundoseso, ¿no? En en el marco teórico, pero no coloques más de cinco. Ahí sí.
+15:2515 minutos y 25 segundosAh, sí, justamente, justamente por eso, porque añadir más causas ahí es extender demasiado la
+15:3115 minutos y 31 segundosSí, se va a extender demasiado tu tu más que todo la el marco teórico y como has puesto te
+15:3915 minutos y 39 segundosvamos a exigir, ¿no? Tal como has puesto en tu objetivo específico, tu problema secundario y que te vamos a exigir porque tú has puesto eso.
+15:5015 minutos y 50 segundosAh, ya, ya. Por eso tiene que estar bien delimitado. Okay.
+15:5715 minutos y 57 segundosSe entiende ya.
+15:5915 minutos y 59 segundosOkay, perfecto, Óscar. Vamos al siguiente.
