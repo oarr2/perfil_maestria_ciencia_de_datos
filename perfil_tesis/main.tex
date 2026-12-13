@@ -4,7 +4,7 @@
 \usepackage{lmodern}
 \usepackage[provide=*,spanish]{babel}
 % Excepciones de división silábica para no depender de los patrones instalados.
-\babelhyphenation{LambdaMART LightGBM pri-o-ri-zar pri-o-ri-za-ción es-ca-la-ri-za-da es-ca-la-ri-za-ción des-plie-gue des-plie-gues re-ser-vas mi-cro-ser-vi-cios mul-ti-va-rian-te bi-va-ria-da in-ter-ven-ción in-ter-ven-cio-nes res-ta-ble-ci-mien-to te-le-me-tría}
+\babelhyphenation{LambdaMART LightGBM pri-o-ri-zar pri-o-ri-za-ción es-ca-la-ri-za-da es-ca-la-ri-za-ción des-plie-gue des-plie-gues re-ser-vas mi-cro-ser-vi-cios mul-ti-va-rian-te bi-va-ria-da in-ter-ven-ción in-ter-ven-cio-nes res-ta-ble-ci-mien-to te-le-me-tría re-gis-tros}
 \usepackage{pdflscape}
 \addto\captionsspanish{\renewcommand{\contentsname}{Contenido}}
 \addto\captionsspanish{\renewcommand{\tablename}{Tabla}}
@@ -79,21 +79,21 @@ MAESTRÍA EN CIENCIA Y ANÁLISIS DE DATOS\par}
 
 \section{Introducción}
 
-Una persona que intenta confirmar una reserva puede recibir un mensaje de error aunque el servicio de reservas haya registrado su solicitud. Si la autorización del pago se demora, el servicio que espera la respuesta puede agotar su plazo y volver a solicitarla. La pasarela que atiende al usuario acumula ambas esperas. Al comenzar la investigación, el equipo de operación puede encontrar que la mayor demora se registra en la pasarela, que los reintentos agravan la carga en reservas y que el problema se inició en pagos. Cada observación sugiere una prioridad de inspección distinta.
+Una persona que intenta confirmar una reserva puede recibir un mensaje de error aunque el servicio de reservas haya registrado su solicitud. Si se demora la autorización del pago, el servicio de reservas puede repetir la solicitud al vencer el plazo de espera. La pasarela de acceso acumula entonces la demora de ambos intentos. En este ejemplo, la mayor latencia se observa en la pasarela, los reintentos aumentan la carga en reservas y la falla se origina en pagos. Cada una de estas observaciones sugiere una prioridad de inspección distinta.
 
-En un sistema de microservicios, el análisis de causa raíz (\textit{Root Cause Analysis}, RCA) intenta explicar este tipo de incidentes. Una decisión temprana consiste en elegir qué servicios revisar primero. Las métricas permiten observar tiempos de respuesta, errores y volumen de solicitudes. Las trazas distribuidas permiten seguir una operación a través de varios servicios. Una tercera fuente, el historial de despliegues, permite conocer qué componentes cambiaron antes del incidente. Un cambio reciente puede orientar la investigación, pero también puede desviar la atención hacia un servicio que funciona correctamente.
+En un sistema de microservicios, el análisis de causa raíz (\textit{Root Cause Analysis}, RCA) intenta explicar este tipo de incidentes. Una decisión temprana consiste en elegir qué servicios revisar primero. Las métricas describen los tiempos de respuesta, los errores y el volumen de solicitudes. Las trazas distribuidas permiten seguir una operación a través de varios servicios. El historial de despliegues indica qué componentes cambiaron antes del incidente. Un cambio reciente puede orientar la investigación, pero también puede desviar la atención hacia un servicio que funciona correctamente.
 
-Este perfil examina cuánto cambia la calidad del orden de inspección al añadir información de despliegue a las métricas y trazas de un sistema de reservas de una empresa boliviana. El diagnóstico parte de registros anonimizados de abril a diciembre de 2025. Entre los \dato{En} incidentes con hipótesis inicial y referencia principal comparables, la primera identificación difirió del origen registrado en \dato{Ecasos}. Esta dificultad motiva evaluar listas de candidatos en lugar de limitar la decisión a un solo servicio.
+Se evaluará cómo cambia la calidad del orden de inspección al incorporar información sobre despliegues a las métricas y trazas de los servicios. El diagnóstico del sistema boliviano de reservas se basó en registros anonimizados de abril a diciembre de 2025. Se comparó la hipótesis inicial con los orígenes documentados en \dato{En} incidentes. En \dato{Ecasos} de ellos, la hipótesis no coincidió con ninguno de los orígenes. Esta discrepancia motiva el estudio del orden en que conviene examinar los servicios candidatos.
 
-Se distinguirán dos respuestas por servicio. La primera describe su papel en el origen o la amplificación de la falla. La segunda identifica si una intervención contribuyó a la recuperación. Este último dato requiere corroboración. LambdaMART recibirá una relevancia combinada y Random Forest de salida múltiple ambas columnas. Se medirá el cambio de la ganancia acumulada descontada normalizada en los tres primeros puestos (\nd) de LambdaMART con y sin despliegues.
+Se evaluarán dos respuestas por servicio. La primera describe su papel en el origen o la amplificación de la falla. La segunda indica si una intervención sobre ese servicio contribuyó a la recuperación. LambdaMART utilizará una medida de relevancia que combina ambas respuestas. Random Forest de salida múltiple estimará las dos respuestas de manera conjunta. La comparación principal medirá la diferencia en la ganancia acumulada descontada normalizada en los tres primeros puestos (\nd) entre las configuraciones de LambdaMART con y sin información de despliegues.
 
 \section{Antecedentes del problema de investigación}
 
 \subsection{Del síntoma a la prioridad de inspección}
 
-La localización de fallas en microservicios reúne dos dificultades. La primera es espacial, pues una solicitud atraviesa componentes que se despliegan y escalan por separado. La segunda es temporal, pues una anomalía puede generar alertas en distintos momentos de la ruta. Las revisiones de Wang y Qi \citeyearpar{wang2024survey} y \citet{barata2026survey} sitúan la detección de anomalías y la identificación de su origen entre los problemas de la operación de sistemas distribuidos. La distinción importa para un sistema de reservas donde una misma transacción puede comprometer disponibilidad, cobro y confirmación.
+La localización de fallas en microservicios reúne dos dificultades. La primera es espacial, pues una solicitud atraviesa componentes que se despliegan y escalan por separado. La segunda es temporal, pues una anomalía puede generar alertas en distintos momentos de la ruta. Las revisiones de Wang y Qi \citeyearpar{wang2024survey} y \citet{barata2026survey} sitúan la detección de anomalías y la identificación de su origen entre los problemas de la operación de sistemas distribuidos. En un sistema de reservas, una misma transacción puede involucrar la consulta de disponibilidad, el cobro y la confirmación.
 
-Los métodos que utilizan métricas permiten estudiar cambios en series de rendimiento. Por ejemplo, CausalRCA aborda la localización a escala de servicios y métricas mediante relaciones entre variables de monitoreo \citep{xin2023causalrca}. En una consulta de disponibilidad, una variación de la latencia permite reconocer un deterioro. Para decidir si el servicio consultado o su cliente merece prioridad también interesa conocer la relación entre sus tiempos de espera.
+Los métodos que utilizan métricas permiten estudiar cambios en series de rendimiento. Por ejemplo, CausalRCA aborda la localización a escala de servicios y métricas mediante relaciones entre variables de monitoreo \citep{xin2023causalrca}. En una consulta de disponibilidad, una variación de la latencia permite reconocer un deterioro. La relación entre los tiempos de espera del servicio consultado y del que realizó la consulta ayuda a decidir cuál conviene revisar primero.
 
 Sage estudia la depuración de problemas de rendimiento en aplicaciones de microservicios \citep{gan2021sage}. MicroHECL examina cadenas de propagación mediante grafos de llamadas \citep{liu2021microhecl}. MicroIRC aborda una localización más detallada, a escala de instancia \citep{microirc2024}. Las diferencias en granularidad condicionan la evaluación. Un equipo puede tener evidencia para atribuir una falla al servicio de pagos sin poder distinguir qué réplica la produjo. En este estudio se conservará el servicio como unidad de localización común a las distintas fuentes.
 
@@ -103,26 +103,26 @@ Una traza distribuida reúne segmentos de trabajo llamados \textit{spans}. En la
 
 Los registros de entrega pueden distinguir entre el inicio de un proceso de despliegue, la activación de una versión y la notificación de su estado. La documentación de Kubernetes y GitHub describe ejemplos de estos mecanismos \citepalias{kubernetesDeployments,kubernetesEvents,githubDeploymentEvents}. La plataforma de la organización se determinará al revisar las fuentes autorizadas. Interesa la puesta en servicio efectiva, porque una versión que aún no atendía solicitudes difícilmente orientaría la investigación del incidente observado.
 
-La experiencia industrial de Groot en eBay ilustra el uso de eventos operativos y de cambios de software en grafos para investigar causas probables \citep{ebayGroot}. En un sistema con entregas frecuentes puede haber varios cambios cercanos al incidente. Un servicio actualizado con mucha regularidad podría recibir prioridad incluso cuando solo transmite el error. Esta posibilidad motiva comparar el orden obtenido con las mismas señales de funcionamiento antes y después de incorporar el historial de cambios.
+La experiencia industrial de Groot en eBay ilustra el uso de eventos operativos y de cambios de software en grafos para investigar causas probables \citep{ebayGroot}. En un sistema con entregas frecuentes puede haber varios cambios cercanos al incidente. Un servicio que se actualiza con frecuencia podría ocupar los primeros puestos incluso cuando solo propaga el error. Para examinar esta posibilidad se compararán los órdenes de inspección con y sin el historial de despliegues, manteniendo constantes las demás fuentes de información.
 
 \subsection{Aprendizaje de rankings y brecha de investigación}
 
-En recuperación de información se ordenan documentos según su relevancia para una consulta \citep{manning2008ir}. En la aplicación propuesta cada incidente desempeña el papel de consulta y cada servicio candidato ocupa el lugar de un documento. La ganancia descontada permite reconocer distintos niveles de relevancia y asignar mayor importancia a los primeros puestos \citep{jarvelin2002cumulated}. Esta propiedad permite valorar una lista que presenta primero el origen documentado y después una condición agravante o un servicio sobre el que hubo que actuar para restablecer la operación.
+En recuperación de información se ordenan documentos según su relevancia para una consulta \citep{manning2008ir}. En la aplicación propuesta, cada incidente desempeña el papel de consulta y cada servicio candidato ocupa el lugar de un documento. La ganancia descontada permite reconocer distintos niveles de relevancia y asignar mayor importancia a los primeros puestos \citep{jarvelin2002cumulated}. Esta propiedad permite valorar una lista que presenta primero el origen documentado y después una condición agravante o un servicio sobre el que hubo que actuar para restablecer la operación.
 
 LambdaMART emplea árboles potenciados y señales de actualización que dependen del intercambio de posiciones entre candidatos \citep{burges2010lambdamart}. Random Forest combina árboles de decisión \citep{breiman2001random}. En su variante de salida múltiple, los árboles comparten particiones para varias respuestas y estiman sus distribuciones marginales en cada hoja \citep{sklearnMulti}. El contraste permite examinar si el aporte de los cambios recientes se mantiene bajo dos formas de aprender el orden de inspección.
 
-Queda por determinar cuánto aporta conocer los despliegues recientes en el sistema de reservas estudiado, una vez fijados los candidatos, la telemetría de base y un criterio documental de relevancia multivariante. Comparar directamente cifras publicadas para sistemas con otras rutas, definiciones de falla o niveles de localización dejaría confundidas esas diferencias con el aporte de la fuente adicional.
+En el sistema de reservas estudiado queda por determinar cuánto aporta el historial de despliegues al orden de inspección cuando se mantienen constantes los candidatos, la telemetría de base y el criterio documental de relevancia multivariante. Una comparación directa con cifras de otros sistemas dificultaría distinguir ese aporte de las diferencias entre rutas, definiciones de falla y unidades de localización.
 
 \section{Diagnóstico y planteamiento del problema}
 \subsection{Diagnóstico cuantitativo}\label{sec:diagnostico}
 
 \subsubsection{Procedencia, unidad de análisis y cobertura}
 
-Según el tesista, los registros anonimizados proceden de la operación de un sistema boliviano de reservas. El extracto comprende \dato{episodios} episodios de abril a diciembre de 2025, con horas locales de Bolivia (UTC$-4$). Se identificaron \dato{normal} episodios de operación normal, \dato{alerta} advertencias sin incidente y \dato{incidentes} incidentes. La clasificación concuerda con la severidad y el estado de revisión. El conjunto $\mathcal H$ de estos últimos es la base del diagnóstico. Los recuentos describen el extracto disponible, cuya exhaustividad no se ha acreditado.
+El diagnóstico cuantitativo se basó en un extracto de registros operacionales anonimizados de un sistema boliviano de reservas. Se analizaron \dato{episodios} episodios de abril a diciembre de 2025. Se utilizó la hora local de Bolivia (UTC$-4$). Se identificaron \dato{normal} episodios de operación normal, \dato{alerta} advertencias sin incidente y \dato{incidentes} incidentes. Estos últimos integran el conjunto $\mathcal H$. Se verificó la concordancia de la clasificación con la severidad y el estado de revisión. Se desconoce si el extracto incluye todos los incidentes del período.
 
-La observación y la revisión contienen \dato{observacion} pares episodio-servicio cada una. Se verificó la correspondencia uno a uno mediante el identificador del episodio y el código del servicio. De ellos, \dato{pares} pares pertenecen a incidentes. Las asociaciones con despliegues se agregaron por episodio antes de calcular indicadores. De esta manera, un incidente con seis candidatos o varios despliegues tiene el mismo peso que uno con tres candidatos y un solo cambio.
+Las tablas de observación y revisión contienen \dato{observacion} pares episodio-servicio cada una. Se verificó la correspondencia uno a uno entre sus filas mediante el identificador del episodio y el código del servicio. Del total, \dato{pares} pares corresponden a incidentes. Las asociaciones con despliegues se agregaron por episodio. Así, en los indicadores por incidente, cada caso tiene el mismo peso con independencia del número de candidatos o de despliegues asociados.
 
-Los servicios se representan mediante códigos. Se dispone de latencia del percentil 95, fracción de errores, cantidad de solicitudes, alertas y candidatos enumerados. El material no contiene los segmentos individuales de las trazas ni sus relaciones de dependencia. Tampoco permite verificar todos los instantes en que cada dato estuvo disponible. Estas restricciones afectan a la preparación de los modelos, aunque se puedan describir los episodios.
+El extracto incluye el percentil 95 de la latencia, la fracción de errores, el número de solicitudes, las alertas y las listas de candidatos. Estas últimas permiten describir los servicios considerados en cada episodio. La reconstrucción de las rutas de llamadas a partir de trazas distribuidas requerirá la información complementaria descrita en la sección~\ref{sec:predictores}.
 
 \subsubsection{Frecuencia y severidad}
 
@@ -131,14 +131,14 @@ Sea $t_i$ el inicio registrado del incidente $i$ y $p$ un mes calendario local. 
  F_p=\sum_{i\in\mathcal H}\uno\{t_i\in p\},\qquad
  \overline F=\frac{1}{|\mathcal M|}\sum_{p\in\mathcal M}F_p .
 \end{equation}
-Cada incidente se asigna al mes de inicio. Un período sin datos no se imputará como un mes sin incidentes. La media de los recuentos de la figura~\ref{fig:mes} fue de \dato{mensual} incidentes por mes durante los \dato{nmes} meses representados. El máximo se observa en octubre y los mínimos en junio y noviembre. Sin totales mensuales de tráfico ni garantías sobre la continuidad del registro, estas diferencias no permiten atribuir un mayor riesgo a un mes particular.
+Cada incidente se asignó al mes en que comenzó. Un mes sin información no equivale a un mes sin incidentes. Como muestra la figura~\ref{fig:mes}, se registraron en promedio \dato{mensual} incidentes por mes durante los \dato{nmes} meses representados. El máximo se observó en octubre y los mínimos en junio y noviembre. Sin datos del tráfico mensual ni constancia de la continuidad del registro, estos recuentos no permiten atribuir un mayor riesgo a un mes determinado.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.95\linewidth]{diagnostico/operacional/frecuencia.pdf}
 \caption{Incidentes observados por mes de inicio en Bolivia, 2025}\label{fig:mes}
 \end{figure}
 
-Para un nivel de severidad $b$ se cuenta cada caso con severidad informada $s_i$ y se calcula su participación porcentual en el conjunto $\mathcal H_s$ de registros válidos:
+Para cada nivel de severidad $b$ se contaron los casos cuya severidad registrada $s_i$ coincidía con ese nivel. El porcentaje se calculó sobre el conjunto $\mathcal H_s$ de casos válidos.
 \begin{equation}\label{eq:severidad}
  n_b=\sum_{i\in\mathcal H_s}\uno\{s_i=b\},\qquad p_b=100\,n_b/|\mathcal H_s|.
 \end{equation}
@@ -150,7 +150,7 @@ Para un nivel de severidad $b$ se cuenta cada caso con severidad informada $s_i$
 \midrule Total & \dato{incidentes} & 100{,}00\\\bottomrule
 \end{tabular*}
 \end{table}
-La tabla~\ref{tab:severidad} reúne \dato{altas} episodios de severidad alta o crítica (\dato{altasPct}\,\%). Esta proporción dimensiona la importancia de priorizar la revisión cuando hay varias alertas. La severidad corresponde al incidente completo y por sí sola no identifica al servicio responsable.
+De los incidentes registrados, \dato{altas} fueron de severidad alta o crítica (\dato{altasPct}\,\%, tabla~\ref{tab:severidad}). La severidad refleja la importancia de priorizar la inspección, pero se refiere al incidente en su conjunto y no identifica al servicio responsable.
 
 \subsubsection{Duración del diagnóstico y la recuperación}
 
@@ -158,15 +158,15 @@ Sea $c_i$ la detección, $a_i$ la apertura de la investigación, $b_i$ el moment
 \begin{equation}\label{eq:tiempos}
  T_i=b_i-a_i,\qquad L_i=u_i-t_i .
 \end{equation}
-Para cada indicador $\nu$ se utiliza el subconjunto $\mathcal H_\nu$ con campos suficientes y coherentes, de tamaño $n_\nu$. Se excluyen solo los casos faltantes para ese cálculo. Si el denominador es cero, el indicador queda sin estimar. Para $v\in\{T,L\}$ se emplean
+Cada indicador $\nu$ se calculó sobre el subconjunto $\mathcal H_\nu$ de los $n_\nu$ incidentes con datos suficientes y coherentes para ese cálculo. Si el denominador es cero, el indicador queda sin estimar. Para $v\in\{T,L\}$ se calcularon la media y la mediana.
 \begin{equation}\label{eq:medias}
  \overline v=\frac{1}{n_v}\sum_{i\in\mathcal H_v}v_i,\qquad
  \widetilde v=\operatorname{mediana}\{v_i:i\in\mathcal H_v\}.
 \end{equation}
 
-Hubo \dato{cerradas} revisiones cerradas, \dato{incompleta} incompletas y \dato{incierta} con causa indeterminada. En los \dato{sin_cierre} incidentes de estos dos últimos grupos falta la hora de identificación. Para los \dato{Tn} casos evaluables, el diagnóstico duró en promedio \dato{Tmedia} minutos, con mediana de \dato{Tmediana}. Esta estimación puede subrepresentar investigaciones prolongadas sin cierre.
+Hubo \dato{cerradas} revisiones cerradas, \dato{incompleta} incompletas y \dato{incierta} con causa indeterminada. En los \dato{sin_cierre} casos de los dos últimos grupos faltó la hora de identificación. En los \dato{Tn} casos evaluables, el tiempo medio de diagnóstico fue de \dato{Tmedia} minutos y la mediana de \dato{Tmediana}. Las investigaciones prolongadas sin cierre pueden estar subrepresentadas.
 
-En los \dato{Ln} incidentes con hora de restauración, la recuperación media fue de \dato{Lmedia} minutos y la mediana de \dato{Lmediana}. Se utilizó la marca de resolución operativa, coincidente en el extracto con el fin del episodio. No se dispone de una verificación independiente mediante registros de servicio ni de la hora de cierre administrativo. En \dato{diagnostico_posterior} casos la identificación se registró después de la restauración. Una medida de contención puede recuperar la operación antes de esclarecer el origen. Por ello, los dos intervalos de la figura~\ref{fig:duracion} no son fases consecutivas que puedan sumarse.
+En los \dato{Ln} incidentes con hora de restablecimiento, el tiempo medio de recuperación fue de \dato{Lmedia} minutos y la mediana de \dato{Lmediana}. Se utilizó la hora de resolución operativa, que coincidió con el fin del episodio. No se dispone de una verificación independiente mediante registros de servicio ni de la hora de cierre administrativo. En \dato{diagnostico_posterior} casos, la identificación del origen fue posterior al restablecimiento. Los intervalos de la figura~\ref{fig:duracion} pueden superponerse, por lo que sus duraciones no deben sumarse.
 
 \begin{figure}[H]\centering
 \includegraphics[width=.98\linewidth]{diagnostico/operacional/tiempos.pdf}
@@ -175,24 +175,24 @@ En los \dato{Ln} incidentes con hora de restauración, la recuperación media fu
 
 \subsubsection{Discrepancia inicial, alertas y candidatos}
 
-Sea $P_i$ el conjunto de servicios principales según la referencia causal registrada y $h_i$ la primera hipótesis de localización. Se exige una revisión cerrada, referencia principal explícita coherente con los grados por servicio e hipótesis inicial identificable. Cuando hay varios principales basta acertar en uno. La tasa de error inicial es
+Sea $P_i$ el conjunto de servicios principales según la referencia causal registrada y $h_i$ la hipótesis inicial. Se requirió una revisión cerrada con referencia principal explícita, coherente con los grados por servicio, e hipótesis identificable. Si hubo varios principales, bastó con acertar en uno. La tasa de error inicial se definió como
 \begin{equation}\label{eq:error}
  E=\frac{100}{n_E}\sum_{i\in\mathcal H_E}\uno\{h_i\notin P_i\}.
 \end{equation}
-En \dato{sin_inicial_cerrada} revisiones cerradas faltó la primera hipótesis. Además, \dato{sin_referencia_con_acierto} revisiones incompletas indicaban acierto o error sin una causa validada. Se excluyeron del cociente, sin sustituir la referencia por el origen provisional. Se recalculó la pertenencia de $h_i$ a $P_i$ y se comprobó su concordancia con los aciertos informados en los casos comparables.
+Faltó la hipótesis inicial en \dato{sin_inicial_cerrada} revisiones cerradas. Otras \dato{sin_referencia_con_acierto} revisiones incompletas indicaban acierto o error sin una causa validada. Se excluyeron ambos grupos sin recurrir a orígenes provisionales. En los casos comparables, la pertenencia de $h_i$ a $P_i$ concordó con los aciertos registrados.
 
-La primera hipótesis difirió del origen de referencia en \dato{Ecasos} de \dato{En} casos (\dato{Eporcentaje}\,\%). Una primera inspección que se concentre en un solo servicio puede, por tanto, dejar fuera un origen documentado. La comparación se refiere a la hipótesis registrada. Sin su sello de disponibilidad no puede suponerse que represente exactamente la información del operador al detectar la falla.
+La hipótesis inicial no coincidió con ningún origen de referencia en \dato{Ecasos} de \dato{En} casos (\dato{Eporcentaje}\,\%). Limitar la inspección al servicio señalado puede dejar fuera el origen de la falla. Se desconoce si la hipótesis registrada refleja exactamente la información disponible al detectar el incidente.
 
 Sea $S_i$ el conjunto de candidatos y $A_i\subseteq S_i$ el de servicios con alerta. Para el diagnóstico se usaron las listas registradas, verificadas contra las filas y las marcas individuales de alerta. Para la evaluación futura se reconstruirá $S_i$ en $O_i=(c_i-5\,\mathrm{min},c_i]$ con datos disponibles en $c_i$. Si $V_i$ son los participantes en las trazas de la operación y $\mathcal G_i$ el grafo de llamadas en ese intervalo, se incorporarán sus vecinos inmediatos en ambas direcciones:
 \begin{equation}\label{eq:candidatos}
  S_i=V_i\cup\operatorname{Adj}_{\mathcal G_i}^{(1)}(V_i),\qquad m_i=|S_i|.
 \end{equation}
-Esta regla prospectiva queda fijada antes de revisar las atribuciones. La equivalencia entre las listas recibidas y las que produciría la regla aún debe comprobarse. Las medias y las proporciones que exceden un umbral $h$, para $v_i=|A_i|$ o $v_i=m_i$, se calculan con inventario verificable y, en el primer caso, con cobertura de alertas:
+La regla se aplicará antes de revisar las atribuciones y se cotejarán las listas resultantes con las registradas. Para estimar las medias y las proporciones por encima de un umbral $h$, con $v_i=|A_i|$ o $v_i=m_i$, se exigió un inventario verificable y, en el primer caso, cobertura de alertas.
 \begin{equation}\label{eq:amplitud}
  \overline v=\frac{\sum_{i\in\mathcal H_v}v_i}{n_v},\qquad
  p_v(h)=\frac{100}{n_v}\sum_{i\in\mathcal H_v}\uno\{v_i>h\}.
 \end{equation}
-Sobre \dato{An} incidentes se observaron \dato{Amedia} servicios con alertas y \dato{Mmedia} candidatos en promedio. En \dato{varias_alertas} casos (\dato{varias_alertasPct}\,\%) hubo síntomas en más de un servicio. En \dato{mas_de_tres} (\dato{mas_de_tresPct}\,\%) la lista superó tres alternativas. En estos últimos, además de decidir por dónde empezar, una revisión de tres servicios obliga a dejar candidatos para una segunda ronda.
+En los \dato{An} incidentes se observaron en promedio \dato{Amedia} servicios con alertas y \dato{Mmedia} candidatos. En \dato{varias_alertas} casos (\dato{varias_alertasPct}\,\%) hubo síntomas en varios servicios. En \dato{mas_de_tres} (\dato{mas_de_tresPct}\,\%) la lista incluyó más de tres candidatos. En estos casos, el orden determina qué servicios quedan fuera de la primera revisión.
 
 \subsubsection{Proximidad temporal de despliegues}
 
@@ -201,22 +201,22 @@ Se observaron \dato{despliegues} asociaciones de despliegues con episodios, corr
  W_i=[t_i-\tau,t_i),\quad \tau=60\,\mathrm{min},\qquad
  C_{is}=\sum_{e\in\mathcal E_{is}}\uno\{t(e)\in W_i\}.
 \end{equation}
-El extremo izquierdo incluye una activación exactamente una hora antes. Se excluyen cambios simultáneos o posteriores al inicio. Entre los casos con historial marcado como disponible para todos sus candidatos se obtuvo
+La ventana incluyó las activaciones ocurridas exactamente una hora antes del inicio del incidente y excluyó las simultáneas o posteriores. La proporción se calculó entre los incidentes con historial disponible para todos sus candidatos.
 \begin{equation}\label{eq:asociacion}
  U=\frac{100}{n_U}\sum_{i\in\mathcal H_U}\uno\left\{\sum_{s\in S_i}C_{is}>0\right\}.
 \end{equation}
-Se registraron \dato{Ucasos} incidentes con cambios y \dato{sin_cambio} sin cambios dentro de la hora previa, sobre \dato{Un} con historial disponible (\dato{Uporcentaje}\,\% con cambios). Los \dato{sin_historial} historiales desconocidos quedaron fuera del denominador. La disponibilidad señalada no acredita continuidad del sistema de captura. La proporción describe proximidad temporal y no estima el riesgo de que un despliegue provoque una falla. La tasa de fallas de cambios de DORA, por ejemplo, toma como denominador los despliegues \citep{doraMetrics}. Las experiencias de gestión del cambio en otros sistemas \citep{treynor2016introduction} tampoco sustituyen la medición local.
+Hubo \dato{Ucasos} incidentes con despliegues en la hora previa y \dato{sin_cambio} sin ellos. De los \dato{Un} casos con historial disponible, el \dato{Uporcentaje}\,\% presentó al menos un despliegue reciente. Se excluyeron los \dato{sin_historial} casos con historial desconocido. La disponibilidad declarada no garantiza una captura continua. Esta proporción mide proximidad temporal y no permite estimar el riesgo de falla por despliegue. La tasa de fallas de cambios de DORA utiliza como denominador los despliegues \citep{doraMetrics}. Las experiencias de gestión del cambio en otros sistemas \citep{treynor2016introduction} aportan contexto para interpretar la medición local.
 
 \subsubsection{Intervención registrada y distribución conjunta}
 
-Sea $Z_{is}$ la marca de intervención que figura en la revisión, y $K_i^{\rm reg}=\{s\in S_i:Z_{is}=1\}$. La correspondencia de estas marcas con el resumen de servicios intervenidos fue consistente. Las descripciones mencionan acciones y tiempos de recuperación, pero no hay una definición confirmada del campo ni una secuencia verificable de acción y efecto por servicio. Un uno identifica una marca positiva y un cero una marca negativa. Ninguno acredita por sí solo la efectividad o su ausencia. Se reservan $\yb_{is}$ y $K_i$ para la intervención efectiva que deberá corroborarse en la sección~\ref{sec:referencia}.
+Sea $Z_{is}$ la marca de intervención registrada y $K_i^{\rm reg}=\{s\in S_i:Z_{is}=1\}$ el conjunto de servicios con marca positiva. Las marcas concordaron con el resumen de intervenciones. El valor uno corresponde a una marca positiva y el cero a una negativa. Como aún se desconoce si el campo distingue las acciones ejecutadas de las que contribuyeron a la recuperación, ninguna de las dos marcas acredita por sí sola la eficacia de la intervención o su ausencia. La respuesta $\yb_{is}$ y el conjunto $K_i$ se determinarán mediante la revisión documental de la sección~\ref{sec:referencia}.
 
 Para revisiones cerradas con referencia causal y marcas completas por candidato se calculó la discrepancia entre conjuntos:
 \begin{equation}\label{eq:discordancia}
  \Psi_{\rm reg}=\frac{100}{n_\Psi}\sum_{i\in\mathcal H_\Psi}
  \uno\{K_i^{\rm reg}\ne P_i\}.
 \end{equation}
-La discrepancia alcanzó \dato{Psicasos} de \dato{Psin} incidentes (\dato{Psiporcentaje}\,\%). En \dato{discordancia_con_principales} de los discordantes se marcó a todos los principales y también a otros servicios. En el caso restante faltó la marca positiva de un principal. La medida con intervenciones de efectividad verificada, $\Psi$, se obtendrá sustituyendo $K_i^{\rm reg}$ por $K_i$ y restringiendo el denominador a referencias corroboradas. Todavía no es estimable.
+Los conjuntos difirieron en \dato{Psicasos} de \dato{Psin} incidentes (\dato{Psiporcentaje}\,\%). En \dato{discordancia_con_principales} de esos casos se marcaron todos los principales y otros servicios. En el restante faltó la marca positiva de un principal. La discordancia de intervenciones efectivas, $\Psi$, aún no es estimable. Se calculará al sustituir $K_i^{\rm reg}$ por $K_i$ y limitar el denominador a referencias corroboradas.
 
 \begin{table}[H]\centering\compacta
 \caption{Papel causal registrado y marca de intervención en revisiones cerradas}\label{tab:conjunta}
@@ -229,22 +229,24 @@ Papel causal & $Z=0$ & $Z=1$ & Pares & \% con $Z=1$ por fila\\\midrule
 \end{tabular*}
 \end{table}
 
-La tabla~\ref{tab:conjunta} reúne \dato{pares_cerrados} pares de \dato{cerradas} incidentes. El grado descartado concentra \dato{marginal0} pares y el contribuyente apenas \dato{marginal1}. La marca positiva representa el \dato{intervPct1}\,\% de los pares. Para cuantificar la asociación descriptiva se calculó la $V$ de Cramér en la tabla de tres filas y dos columnas. Con frecuencias $n_{ab}$, marginales $n_{a+},n_{+b}$ y total de pares $n_c$,
+La tabla~\ref{tab:conjunta} reúne \dato{pares_cerrados} pares de \dato{cerradas} incidentes. Se descartó la participación causal en \dato{marginal0} pares y se registró una contribución agravante en \dato{marginal1}. La marca positiva representa el \dato{intervPct1}\,\% de los pares. Para cuantificar la asociación descriptiva se calculó la $V$ de Cramér en la tabla de tres filas y dos columnas. Con frecuencias $n_{ab}$, marginales $n_{a+},n_{+b}$ y total de pares $n_c$,
 \begin{equation}\label{eq:cramer}
  e_{ab}=\frac{n_{a+}n_{+b}}{n_c},\qquad
  V=\sqrt{\frac{1}{n_c}\sum_{a=0}^{2}\sum_{b=0}^{1}
  \frac{(n_{ab}-e_{ab})^2}{e_{ab}}}.
 \end{equation}
-Se obtuvo $V=\dato{v_cramer}$. La asociación es fuerte, aunque dentro de cada grado hay ambas marcas. En particular, solo un principal carece de marca positiva. Esta distribución no permite suponer independencia ni evaluar con estabilidad ese perfil poco frecuente. El índice describe pares agrupados y se presenta sin prueba de independencia. La discordancia entre conjuntos tampoco demuestra que la intervención agregue información predictiva.
+Se obtuvo $V=\dato{v_cramer}$. La asociación fue fuerte, aunque se observaron ambas marcas en cada grado. Solo un principal carecía de marca positiva, lo que limita el análisis de esa combinación. Dado que los pares se agrupan por incidente, el índice se presenta con fines descriptivos, sin prueba de independencia. La discordancia entre conjuntos tampoco demuestra que la intervención añada valor predictivo.
 
 \subsection{Planteamiento del problema}
 
-Los síntomas simultáneos y las discrepancias iniciales plantean una dificultad de priorización. Interesa saber si los despliegues ayudan a ordenar los servicios una vez que se conocen las métricas y las rutas de las solicitudes. Un cambio reciente puede orientar el diagnóstico, pero también motivar la reversión de una versión sin que el servicio modificado origine la falla. Se evaluará la calidad combinada del orden y se examinará qué ocurre con la localización causal por separado.
+La coincidencia de varias alertas dificulta decidir qué servicio examinar primero. Interesa saber si los despliegues ayudan a ordenar los candidatos una vez conocidas las métricas y las rutas de las solicitudes. Un cambio reciente puede motivar el retorno a una versión anterior aunque el servicio modificado no haya originado la falla. Por ello, la localización causal se evaluará también por separado.
 
-La primera decisión consiste en delimitar qué servicios se pueden inspeccionar con la información inicial. La segunda consiste en ordenarlos. Se cuantificarán las pérdidas de cobertura de la primera etapa y se compararán las listas de la segunda sobre los mismos incidentes y candidatos.
+Se delimitará el conjunto de servicios que pueden inspeccionarse al detectar la falla y se cuantificarán las pérdidas de cobertura. Luego se compararán los órdenes de inspección para los mismos incidentes y candidatos.
+
+\newpage
 \subsection{Formulación matemática del problema}\label{sec:formulacion}
 
-Sea $\mathcal I\subseteq\mathcal H$ el conjunto de $N$ incidentes evaluables según la sección~\ref{sec:muestra}. La unidad de análisis para construir los datos será el par $(i,s)$, con $i\in\mathcal I$ y $s\in S_i$. El grupo de ordenamiento y la unidad de evaluación serán el incidente completo. Para cada candidato se medirá una \textbf{respuesta bivariada} de dos componentes. La primera es el \textbf{papel causal}, categórico ordinal de tres niveles:
+Sea $\mathcal I\subseteq\mathcal H$ el conjunto de $N$ incidentes evaluables según la sección~\ref{sec:muestra}. La unidad de análisis para construir los datos será el par $(i,s)$, con $i\in\mathcal I$ y $s\in S_i$. Los candidatos se ordenarán dentro de cada incidente, que será la unidad de evaluación. Para cada candidato se medirá una \textbf{respuesta bivariada}. La primera componente corresponde al \textbf{papel causal} del servicio en el incidente y se expresa en una escala ordinal de tres niveles.
 \begin{equation}\label{eq:grado}
  \ya_{is}=
  \begin{cases}
@@ -253,7 +255,7 @@ Sea $\mathcal I\subseteq\mathcal H$ el conjunto de $N$ incidentes evaluables seg
  0 & \text{participación causal descartada tras revisión}.
  \end{cases}
 \end{equation}
-Los números codifican orden. No representan cantidades de daño ni porcentajes de causalidad. En el universo de servicios revisados para un caso resuelto, $P_i=\{s:\ya_{is}=2\}$ y $B_i=\{s:\ya_{is}=1\}$ identifican servicios principales y contribuyentes, respectivamente.
+Los valores expresan un orden, sin cuantificar daños ni porcentajes de causalidad. Para cada caso resuelto, $P_i=\{s:\ya_{is}=2\}$ y $B_i=\{s:\ya_{is}=1\}$ identifican los servicios principales y contribuyentes, respectivamente.
 
 La segunda componente es la \textbf{intervención efectiva en la recuperación}:
 \begin{equation}\label{eq:intervencion}
@@ -263,18 +265,18 @@ La segunda componente es la \textbf{intervención efectiva en la recuperación}:
  0 & \text{registro revisado sin acción sobre $s$ que contribuyera a ella}.
  \end{cases}
 \end{equation}
-La evidencia deberá vincular la acción con el restablecimiento. El conjunto $K_i=\{s:\yb_{is}=1\}$ se determinará tras revisar esa relación. Un vacío o una acción de efecto desconocido quedarán sin calificar. Las reglas de adjudicación de ambas componentes se detallan en la sección~\ref{sec:referencia}. Para cada par con referencia completa se define
+El conjunto $K_i=\{s:\yb_{is}=1\}$ reúne los servicios en los que una intervención contribuyó al restablecimiento de la operación. Ambas componentes se adjudicarán según los criterios de la sección~\ref{sec:referencia}. Para cada par con referencia completa se define
 \begin{equation}\label{eq:vector}
  \mathbf y_{is}=\begin{bmatrix}\ya_{is}\\ \yb_{is}\end{bmatrix}\in\{0,1,2\}\times\{0,1\}.
 \end{equation}
 
 \subsubsection{Elección de la respuesta}
 
-Una falla en pagos puede amplificarse por los reintentos de reservas. Limitar estos últimos puede restablecer la operación antes de corregir pagos. El papel causal distingue el origen de la amplificación. La segunda variable identifica el lugar de una mitigación eficaz. Una respuesta exclusivamente dicotómica sobre el origen perdería esta información.
+Los reintentos del servicio de reservas pueden agravar una falla en pagos. Si se limitan los reintentos, es posible restablecer la operación antes de corregir la falla inicial. En este ejemplo, el origen se localiza en pagos y la intervención eficaz tiene lugar en reservas. Identificar únicamente el servicio de origen dejaría fuera la contribución de reservas a la recuperación.
 
-El primer componente tiene tres categorías ordenadas \citep{agresti2013categorical} y el segundo es binario. La tabla~\ref{tab:conjunta} muestra variación de la marca registrada dentro de cada grado, lo que justifica verificar esta segunda dimensión en los expedientes. Los registros de acción no sustituyen esa verificación. Las dos respuestas pueden estar asociadas y conservar significados distintos.
+La primera componente tiene tres categorías ordenadas \citep{agresti2013categorical} y la segunda es binaria. La variación de la marca de intervención dentro de cada grado causal (tabla~\ref{tab:conjunta}) motiva el estudio de dos dimensiones que pueden estar asociadas y tener significados distintos.
 
-La formulación multivariante corresponde a la medición por candidato. Para LambdaMART se escalarizan las dos componentes y para el bosque se conserva la matriz completa. La evaluación por dimensión permitirá distinguir los cambios de localización causal de los cambios de prioridad de las intervenciones efectivas.
+La formulación multivariante corresponde a la medición por candidato. Para LambdaMART se escalarizarán ambas componentes y para el bosque se conservará la matriz completa. La evaluación por dimensión permitirá distinguir el aporte a la localización causal del aporte a la identificación de intervenciones efectivas.
 
 \subsubsection{Matriz de predictores y matriz de respuestas}
 
@@ -302,7 +304,7 @@ Cada fila de $Y_i$ pertenece a $\{0,1,2\}\times\{0,1\}$, de modo que $Y_i$ es un
  \mathcal D^{(v)}=\{(i,S_i,X_i^{(v)},Y_i):i\in\mathcal I\},
  \qquad n=\sum_{i\in\mathcal I}m_i .
 \end{equation}
-Al apilar las matrices se obtienen dos matrices de $n$ filas, una de $p_v$ columnas para los predictores y otra de dos columnas para las respuestas. Se conservarán los límites de cada grupo.
+Al apilar los bloques por incidente se obtendrán dos matrices de $n$ filas, una con $p_v$ columnas de predictores y otra con dos columnas de respuestas. Se conservarán los límites de cada grupo.
 
 \textbf{Relevancia combinada.} Para ordenar se necesita una relevancia escalar por candidato. Se fija de antemano la agregación
 \begin{equation}\label{eq:phi}
@@ -334,8 +336,8 @@ La permutación $\pi_i^q:\{1,\ldots,m_i\}\to S_i$ será una biyección de posici
  R_i^q=(\pi_i^q(1),\ldots,\pi_i^q(m_i)),\qquad
  z_{i,\pi_i^q(\ell)}^q\ge z_{i,\pi_i^q(\ell+1)}^q\quad(1\le \ell<m_i).
 \end{equation}
-Ante igualdad de puntuaciones se usará el orden ascendente de códigos fijados antes de la revisión, común a las cuatro configuraciones. Se registrará la frecuencia de empates en el corte. La lista contiene todos los candidatos, aun cuando se evalúen prioritariamente sus tres primeras posiciones.
-
+Los empates se resolverán en las cuatro configuraciones según el orden ascendente de los códigos fijados antes de la revisión. Se registrará la frecuencia de empates en el corte. Cada lista incluirá a todos los candidatos, aunque la evaluación se centrará en los tres primeros puestos.
+\newpage
 \subsection{Pregunta de investigación}\label{sec:pregunta}
 
 ¿En cuánto cambia la calidad del ranking de servicios candidatos a causa raíz de un sistema de reservas basado en microservicios, medida por el \nd{} medio sobre la relevancia combinada del papel causal y la intervención efectiva, al comparar LambdaMART con y sin variables de eventos de despliegue y utilizar Random Forest de salida múltiple como contraste complementario bajo las mismas condiciones?
@@ -357,30 +359,30 @@ Estimar la diferencia media pareada de \nd{} sobre la relevancia bivariada escal
 
 \section{Justificación}
 
-La atención de una reserva interrumpida exige decidir por dónde empezar aun cuando varias alertas sean compatibles con la misma demora. Si la información de despliegue adelanta el origen documentado, conserva en posiciones útiles los factores agravantes y acerca los servicios sobre los que habrá que actuar, podría orientar tanto el diagnóstico como la mitigación. Si introduce distracciones, su incorporación al orden de inspección tendría un costo que conviene conocer.
+Cuando varias alertas coinciden durante la confirmación de una reserva, el equipo debe decidir qué servicios examinar primero. La información sobre despliegues podría orientar tanto el diagnóstico como la mitigación si permite situar en los primeros puestos al servicio de origen, a los que agravan la falla y a aquellos en los que una intervención contribuye a la recuperación. También podría retrasar la identificación del origen si se da prioridad a un servicio que cambió recientemente y solo propaga el error.
 
 Desde la ciencia de datos, el problema exige integrar fuentes con relojes distintos, distinguir predictores observables de etiquetas retrospectivas y evaluar listas de diferente longitud. Un porcentaje de candidatos correctamente clasificados podría ser alto por el predominio de servicios descartados, incluso si los servicios de mayor interés aparecen al final. La evaluación por incidente y el descuento por posición responden directamente a la decisión de inspección. La respuesta multivariante evita reducir esa decisión a una sola pregunta sobre el origen.
 
-El contraste pareado permite que cada incidente sirva de referencia para sí mismo. Las diferencias de carga, cantidad de servicios y dificultad documental se mantienen constantes entre las listas comparadas. El análisis también debe identificar los tipos de incidente que no pueden evaluarse, porque una cobertura limitada restringiría la utilidad de cualquier mejora observada.
+El contraste pareado permite que cada incidente sirva de referencia para sí mismo. Las diferencias de carga, cantidad de servicios y dificultad documental se mantienen constantes entre las listas comparadas. Se identificarán también los tipos de incidentes que queden fuera de la evaluación, pues una cobertura limitada restringiría la utilidad de las mejoras observadas.
 
 \section{Aporte teórico y práctico}
 
-\textbf{Aporte teórico.} Se relacionan dos dimensiones de la relevancia de un candidato mediante un orden de prioridad explícito. La primera distingue origen, amplificación y propagación pasiva. La segunda recoge la contribución de una medida de recuperación. La comparación permitirá examinar si la señal temporal de un despliegue ayuda a localizar orígenes, a anticipar dónde se actuó con eficacia o a ambas tareas. Una mejora combinada podría coexistir con una pérdida de calidad causal.
+\textbf{Aporte teórico.} Se relacionan dos dimensiones de la relevancia de un candidato mediante un orden de prioridad explícito. La primera distingue origen, amplificación y propagación pasiva. La segunda recoge la contribución de una medida de recuperación. La comparación permitirá examinar si conocer la proximidad temporal de un despliegue ayuda a localizar el origen de la falla, a identificar los servicios en los que una intervención resultó eficaz o a realizar ambas tareas.
 
 \textbf{Aporte práctico.} Se prevé entregar un protocolo de reconstrucción de incidentes, una ficha de revisión, una regla de priorización y una estimación del cambio en los primeros puestos. El equipo podrá valorar tanto la magnitud de la diferencia como la proporción de casos en los que existe información suficiente para aplicar el procedimiento. La decisión final de diagnóstico permanecerá a cargo de los responsables técnicos.
 
 \section{Establecimiento del título}
 \begin{center}\textbf{\tituloTesis}\end{center}
 
-El término «aporte» expresa la comparación incremental entre dos conjuntos de información. La calidad del ranking se refiere al orden de inspección de servicios candidatos a causa raíz. La «respuesta multivariante» indica que cada servicio candidato se evalúa con dos variables de respuesta, su papel causal y la intervención en la recuperación. Ambas se combinan en la relevancia con la que se juzgará ese orden. La telemetría de microservicios delimita la evidencia de base. La expresión «causas raíz» alude al conjunto de incidentes estudiados y admite que varios servicios compartan un papel principal si existe respaldo suficiente.
+El término «aporte» se refiere al cambio en la calidad del ranking al añadir los eventos de despliegue a la telemetría de base. El ranking representa el orden de inspección de los servicios candidatos a causa raíz. La expresión «respuesta multivariante» indica que la relevancia de cada candidato depende tanto de su papel causal como de la intervención efectiva en la recuperación. El plural «causas raíz» admite que varios servicios compartan un papel principal en un mismo incidente cuando exista respaldo documental suficiente.
 
 \section{Alcance de la investigación}
 
-El diagnóstico comprende incidentes de abril a diciembre de 2025 en un sistema boliviano de reservas. El alcance predictivo se limitará a episodios con acceso autorizado, referencias revisables y telemetría suficiente, con o sin despliegues recientes. Se conservarán métricas, trazas y activaciones de versiones como fuentes explicativas. Las acciones y los informes de cierre se emplearán exclusivamente en la revisión retrospectiva.
+El diagnóstico abarcó los incidentes registrados entre abril y diciembre de 2025 en un sistema boliviano de reservas. La evaluación predictiva se limitará a episodios con acceso autorizado, referencias verificables y telemetría suficiente, tanto con despliegues recientes como sin ellos. Las fuentes explicativas serán las métricas, las trazas y los registros de activación de versiones. Las acciones de recuperación y los informes de cierre se utilizarán exclusivamente en la revisión retrospectiva.
 
-La localización llegará al nivel de servicio. Una \textbf{causa principal} será el mecanismo de origen asignable a un servicio según el análisis técnico. Una \textbf{condición contribuyente} agravará o prolongará la falla mediante un mecanismo identificable. Un \textbf{servicio afectado} presentará síntomas observables y podrá pertenecer a cualquiera de los grados. Por ejemplo, reflejar una respuesta tardía y provocarla son papeles diferentes. Un \textbf{servicio intervenido} será aquel sobre el que se documente una acción de mitigación que contribuyó a restablecer la operación, con independencia de su papel causal.
+La unidad de localización será el servicio. Una \textbf{causa principal} será el mecanismo de origen asignable a un servicio según el análisis técnico. Una \textbf{condición contribuyente} agravará o prolongará la falla mediante un mecanismo identificable. Un \textbf{servicio afectado} presentará síntomas observables y podrá pertenecer a cualquiera de los grados. Por ejemplo, reflejar una respuesta tardía y provocarla son papeles diferentes. Un \textbf{servicio intervenido} será aquel sobre el que se documente una acción de mitigación que contribuyó a restablecer la operación, con independencia de su papel causal.
 
-Se admitirán varias atribuciones cuando puedan sustentarse por servicio dentro del mismo episodio. Si los registros solo enumeran explicaciones rivales, se preservará la incertidumbre. La reconstrucción exhaustiva de fallas simultáneas, la inferencia causal formal, el análisis a nivel de código y la remediación automática quedan fuera del objetivo. La intervención efectiva se usará como respuesta retrospectiva y no como recomendación de acciones. Los resultados estarán condicionados por el sistema, la instrumentación disponible y la calidad de los expedientes.
+Se admitirán varios orígenes documentados en un mismo incidente. Cuando la evidencia no permita distinguir entre explicaciones alternativas, la atribución quedará indeterminada según los criterios de la sección~\ref{sec:referencia}. La reconstrucción exhaustiva de fallas simultáneas, la inferencia causal formal, el análisis a nivel de código y la remediación automática quedan fuera del objetivo. La intervención efectiva se usará como respuesta retrospectiva y no como recomendación de acciones. Los resultados estarán condicionados por el sistema, la instrumentación disponible y la calidad de los expedientes.
 
 \section{Hipótesis}
 
@@ -435,11 +437,11 @@ Contexto & Dificultad y recurrencia & Episodio & Describir tamaño, tipo, severi
 
 \subsection{Enfoque metodológico y técnicas de investigación}
 
-El estudio será cuantitativo, aplicado, retrospectivo y comparativo. La fuente de datos será observacional. La intervención experimental se limitará a variar las entradas de modelos computacionales bajo condiciones controladas. No se introducirán fallas ni se alterarán despliegues en producción.
+El estudio tiene un enfoque cuantitativo, aplicado, retrospectivo y comparativo. Los datos proceden de la observación del sistema en funcionamiento. La intervención experimental consistirá en variar las entradas de los modelos bajo condiciones controladas. No se introducirán fallas ni se alterarán los despliegues en producción.
 
-Se combinarán extracción de series temporales, reconstrucción de rutas de llamadas, vinculación de registros de entrega y análisis documental de expedientes. Se prepararán un diccionario de campos con sus unidades y tiempos de disponibilidad, una ficha de atribución por candidato y un registro de inclusiones y exclusiones. La tabla~\ref{tab:notacion} reúne los símbolos del procedimiento.
+Se extraerán las series temporales, se reconstruirán las rutas de llamadas y se vincularán los registros de despliegue con los episodios. La revisión de los expedientes aportará la referencia documental. Se prepararán un diccionario de campos con sus unidades y tiempos de disponibilidad, una ficha de atribución por candidato y un registro de inclusiones y exclusiones. La tabla~\ref{tab:notacion} reúne los símbolos del procedimiento.
 
-La reconstrucción seguirá dos recorridos separados. El primero reproducirá la información del operador en el instante de detección y dará lugar a las matrices de entrada. El segundo se apoyará en los expedientes de cierre para establecer las referencias. Se conservará un registro de procedencia para cada campo. El cruce se realizará por códigos de incidente y servicio una vez fijada la lista de candidatos.
+La información disponible en el momento de la detección se utilizará para construir las matrices de entrada. Por separado se establecerán las referencias a partir de los expedientes de cierre. Se registrará la procedencia de cada campo y, una vez fijada la lista de candidatos, se vincularán ambas fuentes por los códigos de incidente y servicio.
 
 \begin{table}[!tb]\centering\compacta
 \caption{Notación de la reconstrucción, el aprendizaje y la comparación}\label{tab:notacion}
@@ -471,19 +473,19 @@ $\delta_i,\Delta,\widehat\Delta$ & Diferencia pareada, cambio esperado y estimac
 
 \subsection{Delimitación espacial y temporal}
 
-El ámbito de observación será un sistema de reservas operado por una empresa boliviana. Se delimitarán las rutas funcionales disponibles, por ejemplo autenticación, consulta de disponibilidad, confirmación, pago y notificación. Se documentarán los cambios de arquitectura que afecten la comparabilidad de servicios entre períodos.
+El estudio se circunscribe a un sistema de reservas operado por una empresa boliviana. Se delimitarán las rutas funcionales disponibles, como las de autenticación, consulta de disponibilidad, confirmación, pago y notificación. Se documentarán los cambios de arquitectura que afecten la comparabilidad de servicios entre períodos.
 
 El análisis descriptivo abarca los nueve meses representados entre abril y diciembre de 2025. La evaluación respetará los cortes temporales de la sección~\ref{sec:particion}. Si se amplía el historial, se registrará la nueva delimitación antes del entrenamiento. Todas las fechas se referirán a la hora local de Bolivia.
 
-\subsection{Protección de datos y reconstrucción temporal}
+\subsection{Protección de datos y reconstrucción temporal}\label{sec:proteccion}
 
-La procedencia operacional y la anonimización fueron indicadas por el tesista. Se observan códigos de episodios, servicios y versiones. Se desconocen las transformaciones originales y el tratamiento de las fechas. Queda por documentar la autorización para el uso, la retención y la publicación de resultados. El informe limitará la exposición a agregados. Las narraciones y las claves de enlace se mantendrán fuera de las entradas del modelo y de los resultados públicos.
+Los episodios, servicios y versiones se identifican mediante códigos. Se desconocen las transformaciones aplicadas para anonimizar los datos y el tratamiento de las fechas. Quedan por documentar la autorización de uso, las condiciones de conservación y los permisos de publicación. Solo se divulgarán resultados agregados. Las descripciones de los episodios y las claves de enlace se excluirán de los predictores y de la información pública.
 
-Se registrarán por separado el momento del evento y aquel en que estuvo disponible para el equipo, y se reconstruirá el estado accesible en $c_i$. Se descartarán de los predictores las trazas incorporadas tardíamente, las correcciones del inicio que solo consten en el informe final y las acciones de recuperación, que solo informan $\yb_{is}$. Si se desplazan fechas para anonimizar, se preservarán distancias y orden.
+Se distinguirá el instante de cada evento del momento en que el equipo pudo conocerlo. Para reconstruir la información disponible en $c_i$ se excluirán de los predictores las trazas tardías, las correcciones de la hora de inicio consignadas solo en el informe final y las acciones de recuperación. Estas últimas servirán para adjudicar $\yb_{is}$. Si se desplazan las fechas para anonimizar los datos, se preservarán el orden y los intervalos.
 
 \subsection{Referencia documental y control de calidad}\label{sec:referencia}
 
-La referencia de evaluación (\textit{ground truth}) será una adjudicación técnica revisable. Primero se cerrará el inventario de candidatos de \eqref{eq:candidatos}. En paralelo, se extraerán del expediente los servicios que el análisis documentado identifica como origen o agravante y los que el acta de restauración registra como intervenidos, incluidos los que pudieran quedar fuera de $S_i$. El cruce posterior permitirá medir la cobertura sin añadir candidatos con información futura.
+La referencia de evaluación se establecerá mediante revisión técnica. Se fijará la lista de candidatos según \eqref{eq:candidatos}. Por separado, se identificarán en los expedientes y las actas de restablecimiento los servicios principales, los contribuyentes y aquellos en los que se intervino, incluso si quedaron fuera de $S_i$. El cruce permitirá medir la cobertura sin añadir candidatos con información posterior a la detección.
 
 \begin{table}[!htb]\centering\compacta
 \caption{Criterios de adjudicación por servicio para las dos respuestas}\label{tab:adjudicacion}
@@ -505,15 +507,17 @@ Indeterminado & Acta ausente o incompleta, o acción aplicada a varios servicios
 \end{tabularx}
 \end{table}
 
-Un ticket sin análisis, un despliegue cercano o una reversión simultánea sin atribución individual son insuficientes. Se anotará si el dictamen se apoyó en el historial de versiones. Una práctica de revertir cambios recientes podría favorecer al modelo ampliado en la dimensión de intervención. Para examinarlo se registrarán tipo, hora, servicio y evidencia de efecto de cada acción. El extracto no contiene un campo estructurado de tipo de acción ni una cronología por servicio que permita realizar hoy ese análisis.
+Para adjudicar la segunda respuesta se cotejará la marca registrada con el acta o la bitácora según la tabla~\ref{tab:adjudicacion}. Se documentarán el servicio, el tipo de acción, la hora y la evidencia de su efecto. El extracto carece de un campo estructurado para el tipo de acción y de una cronología por servicio. Una notificación sin análisis, un despliegue cercano o una reversión simultánea sin atribución individual son insuficientes. Se registrará si el dictamen se basó en el historial de versiones.
 
-Si un solo mecanismo origina la falla, se asignará grado 2 a su servicio. Se admitirá más de un principal cuando el análisis identifique mecanismos de origen concurrentes, cada uno con respaldo propio y con una relación explícita con el mismo episodio. Un servicio que también agrave su propia falla conservará el grado más alto sustentado, con ambas funciones registradas en la ficha. La mera imposibilidad de elegir entre dos sospechosos no justificará un empate de grado 2.
+Se asignará el grado 2 al servicio de origen. Varios servicios podrán recibir el grado 2 cuando se documenten mecanismos de origen concurrentes, cada uno con respaldo propio y vinculado al mismo episodio. Si el servicio de origen también agrava la falla, se registrarán ambos papeles y se conservará el grado más alto sustentado. Ante explicaciones alternativas sin resolver, la atribución quedará indeterminada.
 
-Se propone que dos revisores técnicos, pendientes de designación, apliquen por separado la tabla~\ref{tab:adjudicacion} sin acceso a las puntuaciones. Antes de conciliar, se presentarán para cada componente la tabla de concordancia, el porcentaje de acuerdo exacto y la frecuencia de indeterminación. En los pares con papel causal asignado por ambos se estimará kappa ponderado con pesos de acuerdo $1-|j-k|/2$ para grados $j,k\in\{0,1,2\}$ \citep{cohen1968weighted}. Para la intervención se estimará kappa de Cohen simple, que con dos categorías coincide con la versión ponderada. Ambos se calcularán siempre que el denominador sea positivo. La indeterminación no constituye un nivel adicional de ninguna de las respuestas. Un tercero revisará las discrepancias con acceso a las fuentes. Si la duda persiste, se conservará el dato ausente y se documentará el motivo.
+Se designarán dos revisores técnicos que aplicarán los criterios de forma independiente y sin conocer las puntuaciones de los modelos. Antes de la conciliación se presentarán, para cada componente, la tabla de concordancia, el porcentaje de acuerdo exacto y la frecuencia de indeterminación. Los casos indeterminados no constituirán una categoría adicional.
+
+En los pares con grado causal asignado por ambos revisores se estimará el coeficiente kappa ponderado con pesos de acuerdo $1-|j-k|/2$ para grados $j,k\in\{0,1,2\}$ \citep{cohen1968weighted}. Para la intervención se estimará el kappa simple de Cohen, que con dos categorías coincide con el ponderado. Cada coeficiente se calculará si su denominador es positivo. Un tercer revisor consultará las fuentes para resolver discrepancias. Si persiste la duda, se dejará el campo sin valor y se documentará el motivo.
 
 \subsection{Población, muestra y viabilidad}\label{sec:muestra}
 
-La población de interés comprende los incidentes del sistema de reservas estudiado. La población accesible para el diagnóstico consta de \dato{incidentes} incidentes en el extracto recibido. La selección para modelado será no probabilística por criterios de elegibilidad. La tabla~\ref{tab:flujo} presenta filtros acumulativos de disponibilidad e integridad, previos a la validación documental.
+La población de interés comprende los incidentes del sistema de reservas estudiado. El diagnóstico abarcó los \dato{incidentes} incidentes del extracto. La selección para el modelado será no probabilística y se basará en criterios de elegibilidad. La tabla~\ref{tab:flujo} resume los filtros aplicados antes de la validación documental.
 
 \begin{table}[H]\centering\compacta
 \caption{Selección preliminar de incidentes a partir de los episodios disponibles}\label{tab:flujo}
@@ -524,19 +528,19 @@ La población de interés comprende los incidentes del sistema de reservas estud
 \end{tabularx}
 \end{table}
 
-Las dos marcas de diagnóstico son las horas de apertura e identificación. La hipótesis inicial solo se exige para estimar el error de localización. En los \dato{pares} pares de incidentes faltan \dato{faltanYuno} grados causales y \dato{faltanYdos} marcas de intervención. Aunque \dato{con_ambas_marcas} listas tienen ambos campos completos, la presencia de valores no basta para suplir una revisión incompleta. En \dato{multiples} revisiones cerradas constan varios principales. Se mantuvieron todas para el diagnóstico.
+Las dos marcas de diagnóstico indican la apertura de la investigación y la identificación del origen. La hipótesis inicial solo se exigió para calcular el error. En los \dato{pares} pares incidente-servicio faltaron \dato{faltanYuno} grados causales y \dato{faltanYdos} marcas de intervención. Las \dato{con_ambas_marcas} listas con ambos campos completos incluyen revisiones sin cerrar. Se conservaron en el diagnóstico las \dato{multiples} revisiones cerradas con varios principales.
 
-Se exigieron al menos dos candidatos con perfiles distintos y la inclusión de los principales, contribuyentes y servicios marcados. El control solo comprueba la coherencia interna. La cobertura respecto de la ruta y sus vecinos se calculará tras reconstruir \eqref{eq:candidatos}, sin añadir candidatos a posteriori. De las revisiones cerradas, \dato{sin_hist_cerrados} carecen de historial disponible. Quedan \dato{posibles} incidentes y \dato{pares_posibles} pares para revisar.
+Se exigieron al menos dos candidatos de perfiles distintos y la inclusión de los principales, contribuyentes y servicios con marca positiva. Este control verificó la coherencia interna. De las revisiones cerradas, \dato{sin_hist_cerrados} carecían de historial de despliegues. Quedaron \dato{posibles} incidentes y \dato{pares_posibles} pares para evaluar su elegibilidad.
 
-La muestra definitiva sigue sin establecerse. Se requerirá respaldo independiente de las referencias, confirmación de intervención efectiva, trazas reconstruibles y comprobación del corte de disponibilidad. Se registrarán pérdidas por ruta, severidad y período. Los casos ambiguos podrán contribuir a los indicadores descriptivos para los que sí tengan información.
+La muestra definitiva dependerá de la validación documental y de la cobertura de las rutas y sus vecinos según \eqref{eq:candidatos}, con información disponible al detectar la falla (secciones~\ref{sec:proteccion}, \ref{sec:referencia} y \ref{sec:predictores}). Se registrarán las exclusiones por ruta, severidad y período. Los casos ambiguos podrán aportar datos a los indicadores descriptivos para los que exista información suficiente.
 
-Si no se puede documentar la intervención efectiva por servicio, se evaluará la viabilidad del diseño y se gestionará la ampliación de las fuentes. Cualquier cambio de la segunda respuesta exigirá reformular la metodología antes de entrenar o evaluar los modelos. No se imputarán respuestas ni se cambiarán en función del desempeño observado.
+Si no se logra documentar la intervención efectiva por servicio, se revisará la viabilidad del diseño y se gestionará la ampliación de las fuentes. Cambiar la segunda respuesta exigiría reformular la metodología antes de entrenar o evaluar los modelos. Las respuestas no se imputarán ni se modificarán en función del desempeño observado.
 
-\subsection{Construcción de las variables explicativas}
+\subsection{Construcción de las variables explicativas}\label{sec:predictores}
 
-Sea $\mathbf m_{is}$ el vector columna de métricas y $\mathbf l_{is}$ el de características de trazas. La primera fuente incluirá el percentil 95 de latencia en milisegundos, la fracción de solicitudes fallidas y la cantidad de solicitudes. La segunda incluirá la proporción de trazas de la operación que contienen al servicio, la fracción de sus segmentos con error y el número de vecinos distintos en $\mathcal G_i$. Se documentarán reglas de muestreo de trazas y cambios de instrumentación que puedan alterar estas proporciones.
+Sea $\mathbf m_{is}$ el vector columna de métricas y $\mathbf l_{is}$ el de características de trazas. El primero incluirá el percentil 95 de la latencia en milisegundos, la fracción de solicitudes fallidas y el número de solicitudes. El segundo incluirá la proporción de trazas de la operación en las que participa el servicio, la fracción de sus segmentos con error y el número de vecinos distintos en $\mathcal G_i$. Se documentarán las reglas de muestreo y los cambios de instrumentación que puedan alterar estas proporciones.
 
-El extracto incluye las tres métricas previstas, pero no demuestra su ventana exacta de agregación ni la hora de recepción de cada valor. Se requieren identificadores de traza y segmento, relaciones entre segmentos y servicios, operación, instantes de inicio y fin, estado de error y momento de disponibilidad. Una lista de candidatos no permite inferir por sí sola las aristas ni calcular las fracciones de participación. La reconstrucción se realizará antes del ajuste. Si faltan las fuentes completas se aplazará la comparación prevista.
+El extracto contiene las tres métricas agregadas y las listas de candidatos. Se verificarán las ventanas de agregación y la hora de recepción de cada valor. Para reconstruir el grafo de llamadas se extraerán los segmentos de las trazas y sus relaciones, ausentes del extracto. Se vincularán mediante los identificadores de traza y segmento. Se registrarán la operación, el servicio, las horas de inicio y fin, el estado de error y el momento de disponibilidad. Si no se cuenta con las fuentes completas, se aplazará la comparación.
 
 Para la información de despliegue se utilizará $C_{is}$ de \eqref{eq:ventana}. El indicador de presencia $D_{is}$ y la antigüedad del cambio más reciente, medida en minutos cuando existe, serán
 \begin{equation}\label{eq:recencia}
@@ -558,7 +562,7 @@ Los dos conjuntos de características se expresan mediante
 \end{equation}
 Los códigos de versión permitirán depurar registros repetidos y vincular recurrencias. Se excluirán de las matrices para evitar que el modelo memorice versiones. La presencia de despliegues se calculará por servicio, en contraste con el resumen global $U$ del diagnóstico.
 
-Una fracción sin denominador o una latencia sin tráfico quedarán ausentes. Se añadirá una marca de ausencia para cada variable de base susceptible de este problema y se imputará la mediana de los valores observados en entrenamiento. Si una columna carece enteramente de observaciones en entrenamiento, se retirará en las cuatro configuraciones cuando sea compartida. Se distinguirán estos faltantes parciales de la falta de una fuente completa. Los vectores de \eqref{eq:entradas} incorporarán este procesamiento. Nunca se imputarán respuestas.
+Se tratarán como faltantes las fracciones sin denominador y las latencias sin tráfico. Para cada variable de base expuesta a este problema se añadirá un indicador de ausencia y se imputará la mediana observada en entrenamiento. Si una variable compartida carece de observaciones en ese conjunto, se excluirá de las cuatro configuraciones. La imputación se limitará a los predictores de \eqref{eq:entradas} con faltantes parciales.
 
 \subsection{Modelos y configuraciones de comparación}
 
@@ -568,7 +572,7 @@ LambdaMART utilizará un grupo por incidente y una sola etiqueta $r_{is}$ por ca
 \begin{equation}\label{eq:ganancia}
 g(r)=r,\qquad r\in\{0,1,\ldots,5\}.
 \end{equation}
-En LightGBM 4.7.0 se utilizará LambdaRank con árboles potenciados, ganancias explícitas de cero a cinco y evaluación en el tercer puesto \citep{ke2017lightgbm,lgbm470}. El truncamiento del entrenamiento se fija también en tres por decisión de diseño. El primer parámetro de corte determina qué posiciones se evalúan y el segundo qué pares intervienen en las actualizaciones.
+En LightGBM 4.7.0 se utilizará LambdaRank con árboles potenciados y ganancias de cero a cinco \citep{ke2017lightgbm,lgbm470}. Se evaluarán los tres primeros puestos. El truncamiento del entrenamiento, también fijado en tres, determinará qué pares intervendrán en las actualizaciones.
 
 Con inicialización nula, $M$ árboles $f_{q,m}$ y tasa de aprendizaje $\eta$, la puntuación se representará como
 \begin{equation}\label{eq:lm}
@@ -580,11 +584,11 @@ Sean $s,t$ dos servicios con $r_{is}>r_{it}$ y posiciones provisionales $a,b$. P
  w_{ist}=\frac{(r_{is}-r_{it})|D(a)-D(b)|}{I_i},
  \qquad \lambda_{ist}=\frac{w_{ist}}{1+\exp(z_{is}-z_{it})}.
 \end{equation}
-Aquí $z_{is}$ y $z_{it}$ son puntuaciones de la iteración actual. Se acumulan señales de signos opuestos para favorecer al candidato de mayor relevancia. La implementación descarta los empates de etiqueta y conserva el descuento de la segunda posición del par incluso cuando esta excede tres. En ese caso, $w_{ist}$ difiere del cambio exacto del indicador truncado, que da ganancia nula a los puestos posteriores al tercero. Los árboles aproximan las preferencias durante el ajuste \citep{burges2010lambdamart}. El criterio de selección se calculará sobre las listas terminadas.
+Las puntuaciones $z_{is}$ y $z_{it}$ corresponden a la iteración actual. Las señales de signo opuesto favorecen al candidato más relevante. Se descartan los empates de etiqueta y se mantiene el descuento de la segunda posición del par aun si supera el tercer puesto. En ese caso, $w_{ist}$ difiere del cambio exacto del indicador truncado, que da ganancia nula a los puestos posteriores al tercero. Los árboles aproximan las preferencias durante el ajuste \citep{burges2010lambdamart}. El criterio de selección se calculará sobre las listas terminadas.
 
 \subsubsection{Random Forest de salida múltiple como comparación}
 
-Se ajustará un bosque de clasificación de salida múltiple que predice simultáneamente, para cada fila, $\ya_{is}$ con tres clases e $\yb_{is}$ con dos. La implementación de scikit-learn admite de forma nativa una matriz de respuestas con dos columnas y comparte las divisiones de los árboles \citep{sklearnMulti}. Cada árbol se ajusta con el vector completo de respuestas y almacena en cada hoja las proporciones de clase de ambas componentes. Cada árbol utilizará muestras con reemplazo y subconjuntos aleatorios de variables para dividir los nodos \citep{breiman2001random}. Sean $\widehat p^{(1)}_{b,j}(\mathbf x)$ la proporción de observaciones con $\ya=j$ y $\widehat p^{(2)}_{b}(\mathbf x)$ la proporción con $\yb=1$ en la hoja alcanzada del árbol $b$. Con $B$ árboles, las probabilidades estimadas y la puntuación serán
+El bosque estimará simultáneamente $\ya_{is}$ con tres clases e $\yb_{is}$ con dos. En scikit-learn, cada árbol comparte las divisiones entre ambas respuestas y almacena en cada hoja las proporciones de sus clases \citep{sklearnMulti}. Se usará la matriz de dos columnas, con muestreo con reemplazo y selección aleatoria de variables para dividir los nodos \citep{breiman2001random}. Sean $\widehat p^{(1)}_{b,j}(\mathbf x)$ la proporción de observaciones con $\ya=j$ y $\widehat p^{(2)}_{b}(\mathbf x)$ la proporción con $\yb=1$ en la hoja alcanzada del árbol $b$. Con $B$ árboles, las probabilidades estimadas y la puntuación serán
 \begin{equation}\label{eq:rf}
  \begin{aligned}
  \widehat p^{\,q(1)}_{is,j}&=\frac{1}{B}\sum_{b=1}^{B}
@@ -599,7 +603,7 @@ Se ajustará un bosque de clasificación de salida múltiple que predice simult�
 \end{equation}
 La abreviatura $\mathbf x$ corresponde a la entrada del candidato. La igualdad se obtiene por linealidad de la esperanza y porque $g(r)=r$. No requiere independencia entre las respuestas. Por ejemplo, con probabilidades causales $(0{,}2,0{,}5,0{,}3)$ y probabilidad de intervención $0{,}6$ se obtiene $z=2(0{,}5+2\cdot0{,}3)+0{,}6=2{,}8$.
 
-El bosque clasifica por candidato. La lista se construye después, ordenando por ganancia esperada. Ambos métodos comparten la utilidad combinada, aunque solo LambdaMART aprende preferencias por pares. Ordenar por esperanza de ganancia no garantiza maximizar el \nd{} esperado, pues el denominador ideal depende de las relevancias de la lista entera.
+El bosque clasificará a cada candidato y los servicios se ordenarán por ganancia esperada. Ambos métodos comparten la utilidad combinada, aunque solo LambdaMART aprende preferencias por pares. Ordenar por ganancia esperada no garantiza maximizar el \nd{} esperado, pues el denominador ideal depende de las relevancias de toda la lista.
 
 \begin{table}[H]\centering\compacta
 \caption{Configuraciones que compartirán candidatos y respuesta multivariante}\label{tab:config}
@@ -617,7 +621,7 @@ Configuración & Algoritmo & Entrada & Respuesta & Función en el contraste\\
 
 \subsection{Separación temporal, entrenamiento y validación}\label{sec:particion}
 
-Se fijaron tramos de 60\,\%, 20\,\% y 20\,\% de la duración de los nueve meses calendario. Los intervalos son cerrados a izquierda y abiertos a derecha, con límites el 1 de abril, 13 de septiembre y 7 de noviembre de 2025 y el 1 de enero de 2026, a las 00:00 locales. La asignación se hace por inicio del incidente. Los recuentos de las tablas~\ref{tab:tramos} y~\ref{tab:soporte} comprueban disponibilidad sin generar predicciones.
+Para examinar la disponibilidad de datos se dividió el período de nueve meses en tramos del 60\,\%, 20\,\% y 20\,\% de la duración total. Los límites se fijaron el 1 de abril, el 13 de septiembre y el 7 de noviembre de 2025, así como el 1 de enero de 2026, a las 00:00 locales. Cada intervalo incluye el límite inicial y excluye el final. Las tablas~\ref{tab:tramos} y~\ref{tab:soporte} resumen la distribución según la fecha de inicio del incidente.
 
 \begin{table}[H]\centering\compacta
 \caption{Disponibilidad temporal antes de validar trazas y expedientes}\label{tab:tramos}
@@ -644,11 +648,11 @@ $(\ya,Z)$ & Código & Pares & Incidentes & Entrenam. & Validación & Prueba\\\mi
 \smallskip\raggedright El código descriptivo $2\ya+Z$ ilustra la correspondencia con \eqref{eq:phi}. Su uso como etiqueta requiere validar la segunda respuesta. Un incidente puede aportar pares a varias filas.
 \end{table}
 
-Los tres grados causales y las dos marcas están representados en cada tramo. La combinación de principal sin marca positiva aparece una sola vez, en validación. No se desplazarán las fechas ni se crearán pares para completar celdas. Las clases marginales presentes permitirían ajustar las salidas del bosque una vez corroboradas, pero no evaluar en prueba el perfil ausente. La prueba preliminar de \dato{prueba} incidentes ofrece poco respaldo para los análisis por subgrupo.
+En cada tramo se observaron los tres grados causales y ambas marcas de intervención. Una vez corroboradas, las categorías marginales permitirían ajustar las dos salidas del bosque. Sin embargo, el único servicio principal sin marca positiva aparece en validación. Esa combinación no podrá evaluarse en el tramo de prueba, cuyos \dato{prueba} incidentes potencialmente elegibles limitan además el análisis por subgrupos. Se conservarán los cortes establecidos sin crear observaciones para completar las categorías.
 
-Se consolidarán duplicados de una interrupción. Las recurrencias diferenciables se agruparán por vínculos documentados de defecto, reapertura o campaña. La coincidencia de versión por sí sola es insuficiente. No se dispone de claves de familia verificadas. Se revisarán los vínculos y se mantendrá cada familia completa, apartando del contraste las que atraviesen los límites. No se considerarán independientes los episodios solo por tener códigos distintos.
+El extracto carece de identificadores de familia verificados. Se consolidarán los registros duplicados de una misma interrupción y se agruparán los episodios recurrentes cuando se documente un defecto común, una reapertura o una misma campaña. Compartir una versión no basta para establecer ese vínculo, y tener códigos distintos tampoco garantiza la independencia. Cada familia se mantendrá íntegra. Las que abarquen más de un tramo se excluirán del contraste.
 
-Se excluirán también ventanas de entrada que invadan otro tramo y referencias de desarrollo que no estuvieran cerradas antes del corte respectivo. La hora de identificación no acredita la disponibilidad del dictamen final. La revisión de estas condiciones precederá al entrenamiento. Se preservarán todas las filas de cada incidente en el mismo conjunto $\mathcal I_e$, $\mathcal I_v$ o $\mathcal I_p$. El análisis de cobertura no se usará para elegir modelos a partir de la prueba.
+Antes del entrenamiento se excluirán las ventanas de entrada que se extiendan a otro tramo y las referencias de desarrollo sin cierre previo al corte correspondiente. Se verificará la fecha del dictamen final, que puede diferir de la fecha de identificación del origen. Todas las filas de cada incidente permanecerán en un mismo conjunto, $\mathcal I_e$, $\mathcal I_v$ o $\mathcal I_p$. El análisis de cobertura del tramo de prueba no intervendrá en la selección de los modelos.
 
 \subsubsection{Ajuste y control del sobreajuste}
 
@@ -660,15 +664,15 @@ Sea $\Theta_q$ el conjunto de alternativas de ajuste y $Q_i(q,\theta)$ el indica
  \qquad
  J_q(\widehat\theta_q)=\max_{\theta\in\Theta_q}J_q(\theta).
 \end{equation}
-Cada modelo se seleccionará por separado. Se resolverán empates prefiriendo menor profundidad y luego el primer valor según el orden de opciones descrito. Con la selección congelada se reestimarán el preprocesamiento y los modelos en $\mathcal I_e\cup\mathcal I_v$ y se generarán una sola vez las listas de $\mathcal I_p$. El contraste medirá el aporte bajo un presupuesto de ajuste equivalente.
+Cada modelo se seleccionará por separado. En caso de empate se preferirá la menor profundidad y, si persiste el empate, la primera opción en el orden descrito. Una vez fijada la selección, se volverán a ajustar el preprocesamiento y los modelos en $\mathcal I_e\cup\mathcal I_v$. Las listas de $\mathcal I_p$ se generarán una sola vez. El contraste mantendrá un presupuesto de ajuste equivalente.
 
-Se revisarán las diferencias de desempeño entre entrenamiento y validación, la frecuencia de cada combinación de respuestas y la frecuencia de puntuaciones idénticas. No se crearán observaciones sintéticas de clases poco frecuentes. Como control descriptivo se informará el desempeño por tamaño de lista, por presencia de contribuyentes y por presencia de servicios intervenidos sin papel causal. Una diferencia marcada entre estratos limitará la interpretación del promedio.
+Se comparará el desempeño en entrenamiento y validación. Se examinarán las frecuencias de las combinaciones de respuestas y de los empates de puntuación. Se describirá el desempeño según el tamaño de la lista, la presencia de contribuyentes y la de servicios intervenidos sin papel causal. Una diferencia marcada entre estratos limitará la interpretación del promedio.
 
 \subsection{Métricas de evaluación}\label{sec:metricas}
 
 \subsubsection{Indicador principal}
 
-Se fija de antemano una revisión inicial de hasta tres servicios. Este límite permite valorar una segunda y una tercera alternativa cuando fallan las primeras hipótesis, manteniendo acotado el esfuerzo inicial. Es un presupuesto propuesto para comparar listas, pendiente de contrastar con la práctica de la organización. Para listas cortas se evaluarán las posiciones existentes. El orden sigue importando aunque todos los candidatos quepan en el corte.
+Se propone revisar inicialmente hasta tres servicios. Este límite, que se contrastará con la práctica de la organización, permite considerar una segunda y una tercera alternativa si falla la hipótesis inicial. En las listas más cortas se evaluarán los puestos disponibles. Incluso cuando se revisen todos los candidatos, el orden determinará en qué momento se inspecciona el servicio de origen.
 
 Sea $k_i=\min(3,m_i)$ y sean $r_{i[1]}\ge\cdots\ge r_{i[m_i]}$ las relevancias combinadas de referencia en orden decreciente. Con la ganancia \eqref{eq:ganancia}, la ganancia acumulada descontada y su máximo para el mismo incidente serán
 \begin{equation}\label{eq:dcg}
@@ -679,14 +683,15 @@ Sea $k_i=\min(3,m_i)$ y sean $r_{i[1]}\ge\cdots\ge r_{i[m_i]}$ las relevancias c
  &=\sum_{\ell=1}^{k_i}\frac{g(r_{i[\ell]})}{\log_2(1+\ell)} .
  \end{aligned}
 \end{equation}
-Se usa $\ell$ para las posiciones, a fin de no confundirlas con la relevancia $r_{is}$. El descuento reduce el aporte de los puestos posteriores. La normalización toma como referencia la mejor lista posible con las relevancias de ese incidente \citep{jarvelin2002cumulated}. Para un conjunto no vacío $J$ de incidentes se calculará
+El descuento asociado a la posición $\ell$ reduce el aporte de la relevancia $r_{is}$ en los puestos más alejados del inicio de la lista. La normalización toma como referencia la mejor lista posible con las relevancias de ese incidente \citep{jarvelin2002cumulated}. Para un conjunto no vacío $J$ de incidentes se calculará
 \begin{equation}\label{eq:ndcg}
  Q_i(q)=\frac{\operatorname{DCG}_i^{q}@3}{\operatorname{IDCG}_i@3},
  \qquad
  \overline Q_J(q)=\frac{1}{|J|}\sum_{i\in J}Q_i(q).
 \end{equation}
-Cada $Q_i(q)$ está entre cero y uno. La presencia de al menos un principal, exigida en la tabla~\ref{tab:flujo}, implica $r_{i[1]}\ge4$ y garantiza un denominador positivo. Una lista sin relevancia positiva no se puntuará como cero, pues carecería de referencia normalizable. La media otorga el mismo peso a cada incidente con independencia de $m_i$. Un error cuadrático entre códigos de clase y puntuaciones no reflejaría las prioridades de los puestos ni sería comparable entre las dos escalas de puntuación.
+Cada $Q_i(q)$ está entre cero y uno. La presencia de al menos un principal, exigida en la tabla~\ref{tab:flujo}, implica $r_{i[1]}\ge4$ y garantiza un denominador positivo. Cuando la ganancia ideal sea nula, el indicador quedará sin estimar. La media otorga el mismo peso a cada incidente con independencia de $m_i$. Un error cuadrático entre códigos de clase y puntuaciones no reflejaría las prioridades de los puestos ni sería comparable entre las dos escalas de puntuación.
 
+\begin{samepage}
 \textbf{Cálculo didáctico.} En E01, con $\mathbf r_{\mathrm{E01}}=(0,3,5,0)^\top$ de \eqref{eq:yE01}, el valor ideal es $5+3/\log_2(3)\simeq6{,}8928$. Para dos órdenes hipotéticos se obtiene
 \begin{equation}\label{eq:demo}
  \begin{aligned}
@@ -694,17 +699,18 @@ Cada $Q_i(q)$ está entre cero y uno. La presencia de al menos un principal, exi
  (P,G,R,D):\quad &\frac{5+3/\log_2(4)}{5+3/\log_2(3)}\simeq 0{,}9430 .
  \end{aligned}
 \end{equation}
-La segunda lista presenta primero el origen, aunque relega al contribuyente al tercer puesto. Estos valores comprueban el cálculo matemático sin representar resultados de modelos entrenados.
+En la segunda lista, el servicio de origen ocupa el primer puesto y el contribuyente, el tercero. El ejemplo ilustra cómo influye la posición de cada uno en el indicador.\par
+\end{samepage}
 
 \subsubsection{Indicadores secundarios}
 
-Se conservará la lista de cada modelo. Para cada dimensión $d=1,2$ se sustituirá la relevancia en \eqref{eq:dcg} por la componente correspondiente y se recalculará su propio ideal, con las ganancias
+Se conservará el orden propuesto por cada modelo. Para cada dimensión $d=1,2$ se sustituirá la relevancia de \eqref{eq:dcg} por la componente respectiva y se calculará de nuevo el valor ideal con las ganancias
 \begin{equation}\label{eq:componentes}
  g_1(j)=2^j-1\quad(j=0,1,2),\qquad g_2(j)=j\quad(j=0,1).
 \end{equation}
 El indicador causal $Q_i^{(1)}$ usa ganancias $0,1,3$. El indicador de intervención $Q_i^{(2)}$ usa $0,1$. Para la primera y la segunda lista del ejemplo se obtienen respectivamente $0{,}1738$ y $0{,}9639$ en la dimensión causal, y $0{,}3869$ y $0{,}9197$ en la de intervención.
 
-Para cada dimensión se informará la media sobre $J_d=\{i\in J:\operatorname{IDCG}^{(d)}_i@3>0\}$ y su tamaño. Las diferencias usarán los mismos incidentes en ambas configuraciones. Una ganancia ideal nula deja el indicador sin estimar. En particular, los casos con $K_i=\varnothing$ no entran en la media de intervención. Si $J_d$ es vacío se omitirá esa media.
+Para cada dimensión se informarán la media del indicador en $J_d=\{i\in J:\operatorname{IDCG}^{(d)}_i@3>0\}$ y el número de incidentes de ese conjunto. Se compararán ambas configuraciones sobre los mismos incidentes. El indicador quedará sin estimar si la ganancia ideal es nula. Así, los casos con $K_i=\varnothing$ quedarán excluidos de la media de intervención. Si $J_d$ es vacío, se omitirá la media correspondiente.
 Para describir cuándo aparece por primera vez un origen principal se definirá
 \begin{equation}\label{eq:rango}
  \rho_i^q=\min\{\ell\in\{1,\ldots,m_i\}:\pi_i^q(\ell)\in P_i\}.
@@ -727,27 +733,31 @@ Para $n_p=|\mathcal I_p|$ incidentes de prueba, el tamaño del efecto principal 
  =\overline Q_{\mathcal I_p}(\text{\dep})
  -\overline Q_{\mathcal I_p}(\text{\base}).
 \end{equation}
-Se mostrarán ambos promedios, la mediana y los cuartiles de las diferencias, junto con las proporciones de mejoras, empates y deterioros. Se interpretará la magnitud respecto del umbral operativo acordado antes de evaluar la prueba.
+Se presentarán los promedios de ambas configuraciones, la mediana y los cuartiles de las diferencias, y las proporciones de mejoras, empates y deterioros. La magnitud del cambio se interpretará en función del umbral de interés operativo.
 
 \subsubsection{Incertidumbre y recurrencia}
 
-El tamaño de muestra relevante para la precisión depende de los incidentes y de sus familias independientes. Antes de evaluar el desempeño en prueba se acordará una diferencia mínima de interés operativo. Con familias de desarrollo se examinará la amplitud esperada de los intervalos para el tamaño previsto. Si las familias no pueden delimitarse o el respaldo es insuficiente, se ampliará la información antes del entrenamiento definitivo y se aplazará la inferencia confirmatoria.
+La precisión de la estimación dependerá tanto del número de incidentes como del de familias independientes. Antes de evaluar los modelos en el conjunto de prueba se acordará la diferencia mínima de interés operativo. Con las familias de desarrollo se examinará la amplitud esperada de los intervalos para el tamaño de muestra previsto. Si no se pueden delimitar las familias o la información resulta insuficiente, se ampliarán las fuentes antes del entrenamiento definitivo y se aplazará la inferencia confirmatoria.
 
-Las diferencias pueden estar correlacionadas dentro de campañas o defectos recurrentes. Sean $\mathcal F_1,\ldots,\mathcal F_K$ las $K$ familias disjuntas de prueba. Se aplicará remuestreo con reemplazo de familias completas, preservando las cuatro listas de cada caso. En cada una de 10\,000 réplicas se sortearán $K$ índices $j_1,\ldots,j_K$ de manera independiente y uniforme entre 1 y $K$. La media replicada será
+Los incidentes de una misma campaña o vinculados a un defecto recurrente pueden presentar diferencias correlacionadas entre configuraciones. Sean $\mathcal F_1,\ldots,\mathcal F_K$ las $K$ familias disjuntas de prueba. Se aplicará un remuestreo con reemplazo de familias completas (\textit{bootstrap} por familias), preservando las cuatro listas de cada caso.
+
+\begin{samepage}
+En cada una de 10\,000 réplicas se sortearán $K$ índices $j_1,\ldots,j_K$ de manera independiente y uniforme entre 1 y $K$. La media replicada será
 \begin{equation}\label{eq:bootstrap}
  \widehat\Delta^{*}=
  \frac{\displaystyle\sum_{\ell=1}^{K}\sum_{i\in\mathcal F_{j_\ell}}\delta_i}
  {\displaystyle\sum_{\ell=1}^{K}|\mathcal F_{j_\ell}|}.
 \end{equation}
+\end{samepage}
 El denominador conserva el peso por incidente aun si las familias difieren en tamaño. Se usará el método percentil de remuestreo \citep{davison1997bootstrap}. Los percentiles 2,5 y 97,5 darán un intervalo bilateral aproximado del 95\,\%. Para el contraste unilateral de \eqref{eq:hipotesis} a nivel 0,05 se rechazará $H_0$ si el límite inferior unilateral del 95\,\% (percentil 5) supera cero. No rechazar $H_0$ dejará abierta la posibilidad de efectos pequeños o de potencia insuficiente.
 
-La inferencia es condicional a los modelos ajustados. Se examinarán tamaños de familia, autocorrelación temporal y estabilidad al retirar una familia por vez. Con dependencia residual, pocas familias independientes o remuestreo degenerado se omitirá la decisión confirmatoria.
+La inferencia estará condicionada a los modelos ajustados. Se examinarán los tamaños de las familias, la autocorrelación temporal y la estabilidad de la estimación al retirar una familia por vez. Se omitirá la decisión confirmatoria si persiste la dependencia, si hay pocas familias independientes o si el remuestreo es degenerado.
 
 \subsubsection{Comparaciones secundarias y multiplicidad}
 
-Se describirán las diferencias entre \rfd{} y \rfb{} y entre \dep{} y \rfd, así como las diferencias pareadas de los indicadores por componente y de localización. Si aumenta el \nd{} combinado y disminuye el causal, se informará expresamente el deterioro causal. Una mejor anticipación de las acciones del equipo, en particular de las reversiones, podría explicar parte de la ganancia combinada sin mejorar la localización. Se interpretarán también MRR, Top-1 y Top-3. Solo si se identifica el tipo de acción por servicio se repetirá la descripción en incidentes con acciones eficaces distintas de una reversión.
+Se describirán las diferencias entre \rfd{} y \rfb{} y entre \dep{} y \rfd, así como las diferencias pareadas de los indicadores por componente y de localización. Se interpretarán también MRR, Top-1 y Top-3. Si aumenta el \nd{} combinado y disminuye el causal, se informará expresamente el deterioro del indicador causal. Por ejemplo, si el equipo suele revertir cambios recientes, un modelo podría anticipar mejor esas intervenciones sin localizar mejor el origen. Cuando se pueda identificar el tipo de acción por servicio, se repetirá el análisis descriptivo en los incidentes con intervenciones eficaces distintas de una reversión.
 
-Al plantear una única prueba confirmatoria, las descripciones complementarias no requieren ajuste por multiplicidad.
+Como solo habrá un contraste confirmatorio, las comparaciones descriptivas no requerirán ajuste por multiplicidad.
 
 \clearpage
 \subsection{Matriz de trazabilidad metodológica}
@@ -770,7 +780,7 @@ Objetivo & Evidencia o variable & Procedimiento & Resultado previsto\\
 \end{tabularx}
 \end{table}
 
-Si el cambio estimado favorece la configuración ampliada, se examinará si la ganancia proviene de adelantar al primer origen, de incorporar contribuyentes al tramo inicial o de adelantar servicios intervenidos. Si se observa un deterioro, se revisarán las listas en las que un despliegue reciente haya precedido a un síntoma propagado. Esta lectura de casos servirá para interpretar los resultados sin reajustar los modelos con la prueba.
+Si el cambio estimado favorece la configuración ampliada, se examinará si la ganancia proviene de adelantar al primer origen, de incorporar contribuyentes al tramo inicial o de adelantar servicios intervenidos. Si se observa un deterioro, se revisarán las listas en las que un despliegue reciente haya precedido a un síntoma propagado. El examen de estos casos servirá para interpretar los resultados. Los datos de prueba no se utilizarán para reajustar los modelos.
 
 \clearpage
 \section{Cronograma de actividades}
@@ -828,22 +838,23 @@ Intervención & Acta de restauración y bitácora. Servicio, acción de mitigaci
 \end{tabularx}
 \end{table}
 
-\subsection*{B. Información adicional para la validación}
-La tabla~\ref{tab:cifras} distingue la información ya disponible para el diagnóstico de los respaldos necesarios para evaluar los modelos.
+\newpage
+\subsection*{B. Fuentes y controles de calidad previos al modelado}
+La tabla~\ref{tab:cifras} resume la información del diagnóstico y los controles previstos. La sección~\ref{sec:proteccion} identifica las condiciones de uso que aún deben documentarse.
 \begin{table}[H]\centering\compacta
-\caption{Alcance de la evidencia y comprobaciones previas al modelado}\label{tab:cifras}
+\caption{Información disponible y controles previstos por fuente}\label{tab:cifras}
 \begin{tabularx}{\linewidth}{@{}P{3.1cm}YY@{}}
-\toprule Fuente & Evidencia del extracto & Verificación pendiente\\\midrule
-Inventario & Episodios, categorías y severidad. & Calendario de cobertura, criterios de registro, duplicados operativos y familias.\\
-Telemetría & Métricas resumidas, servicios y alertas. & Frecuencia de captura, ventanas, disponibilidad al corte y trazas enlazables.\\
-Activaciones & Códigos de versión y tiempos asociados a episodios. & Continuidad del historial y constancia de puesta en servicio antes del corte.\\
-Revisión causal & Grados y referencias de cierres. & Mecanismo por servicio, fuentes de corroboración y revisión independiente.\\
-Recuperación & Marca registrada, descripciones y hora de resolución. & Tipo de acción, instante, vínculo con el restablecimiento y evidencia para los ceros.\\
+\toprule Fuente & Datos disponibles & Controles previstos\\\midrule
+Inventario & Episodios, categorías y severidad. & Verificar cobertura mensual y criterios de registro. Identificar duplicados y documentar familias.\\
+Telemetría & Métricas agregadas, servicios candidatos y alertas. & Verificar frecuencia, ventanas y disponibilidad al corte. Extraer y enlazar segmentos de las trazas.\\
+Despliegues & Versiones codificadas y horas de activación por episodio. & Comprobar la continuidad del historial y la puesta en servicio antes del corte.\\
+Revisión causal & Grados por servicio y referencias de revisiones cerradas. & Documentar el mecanismo por servicio y contrastar los dictámenes con fuentes independientes.\\
+Recuperación & Marca de intervención, acciones descritas y hora de resolución. & Identificar la acción y su hora. Verificar su efecto y documentar los casos sin aporte a la recuperación.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 \subsection*{C. Registro de revisión por candidato}
 
-Como complemento de la tabla~\ref{tab:ficha}, para cada par se conservarán el código de episodio y servicio, los identificadores protegidos de los respaldos, el mecanismo propuesto, los hechos concordantes y las explicaciones alternativas. También se registrarán la acción de recuperación aplicada sobre el servicio, su tipo (reversión u otra), su hora y su relación con el restablecimiento. Se anotarán los dictámenes iniciales de ambos revisores para $\ya_{is}$ e $\yb_{is}$, la justificación de la conciliación y la decisión final. Los campos sin evidencia quedarán vacíos con motivo de ausencia. El registro de exclusión indicará el filtro aplicado y los indicadores diagnósticos todavía calculables.
+La ficha de la tabla~\ref{tab:ficha} incluirá los códigos de episodio y servicio, los identificadores protegidos de los documentos de respaldo, el mecanismo propuesto, los hechos que lo sustentan y las explicaciones alternativas. Se registrarán el tipo de acción (reversión u otra), la hora y su relación con el restablecimiento. Se conservarán los dictámenes iniciales de ambos revisores para $\ya_{is}$ e $\yb_{is}$, la justificación de la conciliación y la decisión final. Si falta evidencia, se dejará el campo en blanco y se consignará el motivo. En cada exclusión se indicarán el filtro aplicado y los indicadores que aún puedan calcularse.
 
 \end{document}

@@ -17,7 +17,7 @@ Se contrastaron `conversacion_sobre_observaciones.txt`, `observaciones_plataform
 
 ## 2. Procedencia e integridad
 
-Según el tesista, los cuatro CSV de `datos_anonimizados/` proceden de registros operacionales anonimizados del sistema de reservas. Se observan identificadores codificados de episodios, servicios y versiones. No se acreditaron los procedimientos exactos de extracción y anonimización, la continuidad del registro, el alcance de las autorizaciones ni las reglas de conservación. Se analizaron localmente las fuentes, sin modificarlas. Los productos nuevos contienen agregados. Los guiones ficticios de `perfil_tesis/diagnostico/` se mantuvieron separados.
+De acuerdo con la información de procedencia disponible, los cuatro CSV de `datos_anonimizados/` proceden de registros operacionales anonimizados del sistema de reservas. Se observan identificadores codificados de episodios, servicios y versiones. No se acreditaron los procedimientos exactos de extracción y anonimización, la continuidad del registro, el alcance de las autorizaciones ni las reglas de conservación. Se analizaron localmente las fuentes, sin modificarlas. Los productos nuevos contienen agregados. Los guiones ficticios de `perfil_tesis/diagnostico/` se mantuvieron separados.
 
 | Fuente | Filas | Episodios | Llave comprobada |
 | --- | ---: | ---: | --- |
@@ -122,3 +122,13 @@ Cambios dentro de `perfil_tesis/`.
 - `diagnostico/operacional/` contiene `indicadores.json`, `resumen.tex`, `frecuencia.pdf` y `tiempos.pdf`.
 
 Los datos originales, las plantillas, los materiales de clase, el estilo bibliográfico, los CSV ficticios y la tabla histórica permanecen intactos. No se realizó una fusión con `main`.
+
+## 8. Revisión editorial final
+
+Se revisó la versión de 44 páginas del commit `ac565b1`. Se eliminaron las dos alusiones al autor en tercera persona y se mantuvo el nombre de portada, Oscar Antonio Rondo Rodríguez. Se corrigieron la concordancia, la puntuación y la división silábica, se acortaron oraciones y se distinguió el diagnóstico realizado de las actividades previstas.
+
+La sección 3.1 explica el alcance de la marca registrada `Z`. Los criterios para adjudicar la intervención efectiva `Y₂` se concentran en 11.4. Se consolidaron las condiciones de autorización y uso de datos en 11.3, la elegibilidad en 11.5, la disponibilidad de trazas en 11.6 y las restricciones de la comparación temporal y la inferencia en 11.8 y 11.10. El anexo B resume los datos disponibles y los controles previstos por fuente.
+
+Se cotejaron las fuentes con el commit de partida. Permanecen intactos el título, la pregunta, los objetivos, las hipótesis, las 37 ecuaciones, las cifras, los denominadores, las tablas estadísticas, las dos figuras y el cronograma. Se conservaron los criterios de selección y adjudicación, los modelos, las cuatro configuraciones, las métricas, la partición temporal y el bootstrap por familias. No se recalcularon indicadores ni se modificaron datos o programas de análisis.
+
+La compilación limpia con latexmk, pdfLaTeX y BibTeX produjo 44 páginas sin errores, advertencias, referencias indefinidas ni desbordes. Se revisaron visualmente el índice, las fórmulas, las tablas, las figuras, los anexos y la bibliografía. Las 25 referencias figuran en el PDF. La revisión editorial se limitó a `main.tex`, `main.pdf` y este reporte.
