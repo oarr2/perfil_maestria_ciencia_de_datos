@@ -2,7 +2,7 @@
 
 [Abrir el perfil en PDF](main.pdf) · [Fuente LaTeX](main.tex) · [Reporte interno](REPORTE_CORRECCIONES.md) · [Indicadores agregados](diagnostico/operacional/indicadores.json)
 
-**Aporte de los eventos de despliegue a la calidad del ranking de causas raíz con respuesta multivariante y telemetría de microservicios**. Óscar Antonio Rondo Rodríguez, Maestría en Ciencia y Análisis de Datos, UMSA.
+**Aporte de los eventos de despliegue a la calidad del ranking de causas raíz con respuesta multivariante y telemetría de microservicios**. Oscar Antonio Rondo Rodríguez, Maestría en Ciencia y Análisis de Datos, UMSA.
 
 El diagnóstico de la sección 3.1 describe 192 incidentes de abril a diciembre de 2025. El estudio predictivo está propuesto. El campo `recovery_intervention` se describe como marca registrada `Z`. Falta evidenciar el efecto de cada acción y la ausencia documentada de efecto para adjudicar la segunda respuesta. Los 155 incidentes que pasan los controles iniciales requieren revisión adicional.
 
