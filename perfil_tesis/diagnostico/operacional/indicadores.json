@@ -1,0 +1,437 @@
+{
+  "auditoria": {
+    "escenarios": {
+      "filas": 2400,
+      "episodios": 2400,
+      "duplicados": 0,
+      "claves_repetidas": 0,
+      "vacios": {
+        "id": 0,
+        "inicio": 0,
+        "tipo": 0,
+        "severidad": 0,
+        "candidatos": 0,
+        "alertas": 0,
+        "despliegues": 0,
+        "det": 1920,
+        "inv": 2208,
+        "dur": 2227,
+        "rec": 2208,
+        "inicial": 2235,
+        "principales": 0,
+        "contribuyen": 0,
+        "intervenidos": 0,
+        "mecanismo": 685
+      },
+      "sha256": "ef97110c28c7597dcaf41c78203dcf41211131fcc9a2cb3d63736396a8b19408"
+    },
+    "observacion": {
+      "filas": 11359,
+      "episodios": 2400,
+      "duplicados": 0,
+      "claves_repetidas": 0,
+      "vacios": {
+        "incident_id": 0,
+        "service_id": 0,
+        "incident_start": 0,
+        "detection_time": 9184,
+        "candidate_services": 0,
+        "affected_services": 9184,
+        "alert": 0,
+        "latency_p95_ms": 0,
+        "error_rate": 0,
+        "request_count": 0,
+        "deployment_history_available": 0
+      },
+      "sha256": "d2eac546258290ad0183ce4618f967ed36cdbfd2d898dbf279d3c5b16e37feb8"
+    },
+    "revision": {
+      "filas": 11359,
+      "episodios": 2400,
+      "duplicados": 0,
+      "claves_repetidas": 0,
+      "vacios": {
+        "incident_id": 0,
+        "service_id": 0,
+        "incident_type": 0,
+        "severity": 0,
+        "diagnosis_start": 10492,
+        "diagnosis_end": 10570,
+        "resolution_time": 10492,
+        "incident_end": 10492,
+        "initial_diagnosis": 10614,
+        "validated_root_cause": 10570,
+        "evidence_type": 0,
+        "scenario_roots": 10525,
+        "diagnosis_correct": 10647,
+        "causal_relevance": 33,
+        "recovery_intervention": 29
+      },
+      "sha256": "88e5672d7bd9b5daeab839a9878f831cb006f92f979402883415eea60abc9e70"
+    },
+    "despliegues": {
+      "filas": 1311,
+      "episodios": 900,
+      "duplicados": 0,
+      "claves_repetidas": 0,
+      "vacios": {
+        "incident_id": 0,
+        "deployment_timestamp": 0,
+        "deployment_service": 0,
+        "deployment_version": 0
+      },
+      "sha256": "250ebf7e9172bcaa0b992853f07a5a3a78a01aa0b094073a89353f4ffae53d50"
+    },
+    "eventos": {
+      "activaciones": 784,
+      "episodios_con_asociaciones": 900,
+      "limite_inferior": 6,
+      "desconocidos": 98
+    },
+    "integridad": {
+      "huerfanos": 0,
+      "discordancias_entre_tablas": 0,
+      "nota": "Coherencia de campos contrastados, sin corroboración externa."
+    },
+    "faltantes_incidentes": {
+      "initial_diagnosis": 27,
+      "validated_root_cause": 19,
+      "diagnosis_correct": 35,
+      "scenario_roots": 8
+    },
+    "faltantes_pares": {
+      "causal_relevance": 33,
+      "recovery_intervention": 29
+    },
+    "faltantes_tiempos": {
+      "diagnosis_end": 19,
+      "resolution_time": 0
+    }
+  },
+  "estados": {
+    "operación sin incidente": 1920,
+    "alerta sin incidente": 288,
+    "revisión cerrada": 173,
+    "revisión incompleta": 11,
+    "causa indeterminada": 8
+  },
+  "primer_inicio": "2025-04-01T09:15:00-04:00",
+  "ultimo_inicio": "2025-12-31T21:11:00-04:00",
+  "episodios": 2400,
+  "incidentes": 192,
+  "pares": 867,
+  "frecuencia": {
+    "Abr": 22,
+    "May": 20,
+    "Jun": 18,
+    "Jul": 25,
+    "Ago": 21,
+    "Sep": 20,
+    "Oct": 28,
+    "Nov": 18,
+    "Dic": 20
+  },
+  "severidad": {
+    "baja": 39,
+    "media": 92,
+    "alta": 46,
+    "crítica": 15
+  },
+  "porcentaje_severidad": {
+    "baja": 20.31,
+    "media": 47.92,
+    "alta": 23.96,
+    "crítica": 7.81
+  },
+  "altas": 61,
+  "mensual": 21.33,
+  "diagnostico_posterior": 25,
+  "sin_referencia_con_acierto": 10,
+  "sin_inicial_cerrada": 26,
+  "multiples": 8,
+  "sin_historial": 21,
+  "cerradas": 173,
+  "pares_cerrados": 789,
+  "conjunta": {
+    "00": {
+      "pares": 547,
+      "incidentes": 173
+    },
+    "01": {
+      "pares": 22,
+      "incidentes": 22
+    },
+    "10": {
+      "pares": 18,
+      "incidentes": 18
+    },
+    "11": {
+      "pares": 21,
+      "incidentes": 21
+    },
+    "20": {
+      "pares": 1,
+      "incidentes": 1
+    },
+    "21": {
+      "pares": 180,
+      "incidentes": 172
+    }
+  },
+  "v_cramer": 0.895,
+  "pares_posibles": 708,
+  "flujo": [
+    2400,
+    192,
+    173,
+    173,
+    173,
+    155,
+    155
+  ],
+  "varias_alertas": 155,
+  "mas_de_tres": 144,
+  "discordancia_con_principales": 42,
+  "incidentes_con_marca_positiva": 173,
+  "con_ambas_marcas": 184,
+  "cortes": [
+    "2025-04-01",
+    "2025-09-13",
+    "2025-11-07",
+    "2026-01-01"
+  ],
+  "tramos": {
+    "Entrenamiento": {
+      "incidentes": 111,
+      "cerrados": 100,
+      "posibles": 92,
+      "pares": 412,
+      "con_cambios": 31,
+      "invaden_inicio": 0,
+      "conjunta": {
+        "00": {
+          "pares": 286,
+          "incidentes": 92
+        },
+        "01": {
+          "pares": 11,
+          "incidentes": 11
+        },
+        "10": {
+          "pares": 10,
+          "incidentes": 10
+        },
+        "11": {
+          "pares": 11,
+          "incidentes": 11
+        },
+        "20": {
+          "pares": 0,
+          "incidentes": 0
+        },
+        "21": {
+          "pares": 94,
+          "incidentes": 92
+        }
+      },
+      "conjunta_cerrados": {
+        "00": {
+          "pares": 306,
+          "incidentes": 100
+        },
+        "01": {
+          "pares": 12,
+          "incidentes": 12
+        },
+        "10": {
+          "pares": 13,
+          "incidentes": 13
+        },
+        "11": {
+          "pares": 12,
+          "incidentes": 12
+        },
+        "20": {
+          "pares": 0,
+          "incidentes": 0
+        },
+        "21": {
+          "pares": 103,
+          "incidentes": 100
+        }
+      }
+    },
+    "Validación": {
+      "incidentes": 46,
+      "cerrados": 43,
+      "posibles": 38,
+      "pares": 173,
+      "con_cambios": 14,
+      "invaden_inicio": 0,
+      "conjunta": {
+        "00": {
+          "pares": 117,
+          "incidentes": 38
+        },
+        "01": {
+          "pares": 6,
+          "incidentes": 6
+        },
+        "10": {
+          "pares": 3,
+          "incidentes": 3
+        },
+        "11": {
+          "pares": 6,
+          "incidentes": 6
+        },
+        "20": {
+          "pares": 1,
+          "incidentes": 1
+        },
+        "21": {
+          "pares": 40,
+          "incidentes": 37
+        }
+      },
+      "conjunta_cerrados": {
+        "00": {
+          "pares": 132,
+          "incidentes": 43
+        },
+        "01": {
+          "pares": 6,
+          "incidentes": 6
+        },
+        "10": {
+          "pares": 3,
+          "incidentes": 3
+        },
+        "11": {
+          "pares": 8,
+          "incidentes": 8
+        },
+        "20": {
+          "pares": 1,
+          "incidentes": 1
+        },
+        "21": {
+          "pares": 45,
+          "incidentes": 42
+        }
+      }
+    },
+    "Prueba": {
+      "incidentes": 35,
+      "cerrados": 30,
+      "posibles": 25,
+      "pares": 123,
+      "con_cambios": 8,
+      "invaden_inicio": 0,
+      "conjunta": {
+        "00": {
+          "pares": 91,
+          "incidentes": 25
+        },
+        "01": {
+          "pares": 3,
+          "incidentes": 3
+        },
+        "10": {
+          "pares": 1,
+          "incidentes": 1
+        },
+        "11": {
+          "pares": 1,
+          "incidentes": 1
+        },
+        "20": {
+          "pares": 0,
+          "incidentes": 0
+        },
+        "21": {
+          "pares": 27,
+          "incidentes": 25
+        }
+      },
+      "conjunta_cerrados": {
+        "00": {
+          "pares": 109,
+          "incidentes": 30
+        },
+        "01": {
+          "pares": 4,
+          "incidentes": 4
+        },
+        "10": {
+          "pares": 2,
+          "incidentes": 2
+        },
+        "11": {
+          "pares": 1,
+          "incidentes": 1
+        },
+        "20": {
+          "pares": 0,
+          "incidentes": 0
+        },
+        "21": {
+          "pares": 32,
+          "incidentes": 30
+        }
+      }
+    }
+  },
+  "porcentajes": {
+    "altas": 31.77,
+    "varias_alertas": 80.73,
+    "mas_de_tres": 75.0
+  },
+  "T": {
+    "n": 173,
+    "media": 46.22,
+    "mediana": 46.0,
+    "q1": 26.0,
+    "q3": 66.0,
+    "suma": 7996
+  },
+  "L": {
+    "n": 192,
+    "media": 83.81,
+    "mediana": 86.5,
+    "q1": 61.5,
+    "q3": 103.25,
+    "suma": 16091
+  },
+  "A": {
+    "n": 192,
+    "media": 2.13,
+    "mediana": 2.0,
+    "q1": 2.0,
+    "q3": 3.0,
+    "suma": 408
+  },
+  "M": {
+    "n": 192,
+    "media": 4.52,
+    "mediana": 5.0,
+    "q1": 3.75,
+    "q3": 6.0,
+    "suma": 867
+  },
+  "E": {
+    "n": 147,
+    "casos": 45,
+    "porcentaje": 30.61
+  },
+  "U": {
+    "n": 171,
+    "casos": 57,
+    "porcentaje": 33.33
+  },
+  "Psi": {
+    "n": 173,
+    "casos": 43,
+    "porcentaje": 24.86
+  }
+}

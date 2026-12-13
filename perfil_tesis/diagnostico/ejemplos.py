@@ -15,7 +15,7 @@ from statistics import mean, median
 HERE = Path(__file__).resolve().parent
 MIN = timedelta(minutes=1)
 # Ganancias de la relevancia combinada r = 2*y1 + y2 y de cada componente por separado.
-GAIN_R = {r: 2**r - 1 for r in range(6)}
+GAIN_R = {r: r for r in range(6)}
 GAIN_Y1 = {0: 0, 1: 1, 2: 3}
 GAIN_Y2 = {0: 0, 1: 1}
 
@@ -228,11 +228,11 @@ def main():
     # El orden de r es lexicográfico: ningún contribuyente supera a un principal.
     assert max(combined(1, b) for b in (0, 1)) < min(combined(2, b) for b in (0, 1))
     assert max(combined(0, b) for b in (0, 1)) < min(combined(1, b) for b in (0, 1))
-    ideal = 31 + 7 / log2(3)
-    assert round(ideal, 4) == 35.4165
+    ideal = 5 + 3 / log2(3)
+    assert round(ideal, 4) == 6.8928
     lists = ("GRDP", "PGRD")
     main_values = [round(ndcg(r, o), 4) for o in lists]
-    assert main_values == [.1247, .9741], main_values
+    assert main_values == [.2746, .9430], main_values
     assert [round(ndcg(y1, o, GAIN_Y1), 4) for o in lists] == [.1738, .9639]
     assert [round(ndcg(y2, o, GAIN_Y2), 4) for o in lists] == [.3869, .9197]
     assert ndcg(r, "PRGD") == 1 and isclose(ndcg({"G": 0, "R": 4}, "GR"), 1 / log2(3))
